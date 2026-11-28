@@ -113,7 +113,26 @@ v_u_13:ApplyStatus(p356, "Stunned", {
 								})]========],[========[
 if v359>0 then v_u_13:ApplyStatus(p356,"Stunned",{Duration=v359})end]========]},{[========[
 v_u_68("sv_RestoreCrystalHP", "axe", p_u_349, v361 - v361 * 0.08 * (v_u_83(p_u_349) - 1))]========],[========[
-v_u_68("sv_RestoreCrystalHP", "axe", p_u_349, v361)]========]}}},
+v_u_68("sv_RestoreCrystalHP", "axe", p_u_349, v361)]========]},{[========[
+v310:BindToRenderStep(v_u_7.NextRenderName(), Enum.RenderPriority.Camera.Value,]========],[========[
+v310:BindToRenderStep(v_u_7.NextRenderName(), Enum.RenderPriority.Camera.Value+1,]========]},{[========[
+v_u_314 = v_u_299.CFrame
+						local v317]========],[========[
+if workspace.CurrentCamera~=v_u_299 then return end
+                        v_u_314 = v_u_299.CFrame
+						local v317]========]},{[========[
+local v321 = v_u_314]========],[========[
+local function restoreCrystalCamera()
+                        if workspace.CurrentCamera==v_u_299 then v_u_299.CFrame=v_u_314 end
+                    end]========]},{[========[
+v303 = v_u_3.Heartbeat:Wait()
+						v_u_299.CFrame = v321]========],[========[
+v303 = v_u_3.Heartbeat:Wait()
+                        restoreCrystalCamera()]========]},{[========[
+v310:Destroy()
+						v_u_299.CFrame = v321]========],[========[
+v310:Destroy()
+                        restoreCrystalCamera()]========]}}},
 {path=[========[
 ServerStorage/Assets/Survivors/JaneDoe/Config]========],edits={{[========[
 ["Start"] = 20,]========],[========[
@@ -228,7 +247,26 @@ v_u_13:ApplyStatus(p356, "Stunned", {
 								})]========],[========[
 if v359>0 then v_u_13:ApplyStatus(p356,"Stunned",{Duration=v359})end]========]},{[========[
 v_u_68("sv_RestoreCrystalHP", "axe", p_u_349, v361 - v361 * 0.08 * (v_u_83(p_u_349) - 1))]========],[========[
-v_u_68("sv_RestoreCrystalHP", "axe", p_u_349, v361)]========]}}},
+v_u_68("sv_RestoreCrystalHP", "axe", p_u_349, v361)]========]},{[========[
+v310:BindToRenderStep(v_u_7.NextRenderName(), Enum.RenderPriority.Camera.Value,]========],[========[
+v310:BindToRenderStep(v_u_7.NextRenderName(), Enum.RenderPriority.Camera.Value+1,]========]},{[========[
+v_u_314 = v_u_299.CFrame
+						local v317]========],[========[
+if workspace.CurrentCamera~=v_u_299 then return end
+                        v_u_314 = v_u_299.CFrame
+						local v317]========]},{[========[
+local v321 = v_u_314]========],[========[
+local function restoreCrystalCamera()
+                        if workspace.CurrentCamera==v_u_299 then v_u_299.CFrame=v_u_314 end
+                    end]========]},{[========[
+v303 = v_u_3.Heartbeat:Wait()
+						v_u_299.CFrame = v321]========],[========[
+v303 = v_u_3.Heartbeat:Wait()
+                        restoreCrystalCamera()]========]},{[========[
+v310:Destroy()
+						v_u_299.CFrame = v321]========],[========[
+v310:Destroy()
+                        restoreCrystalCamera()]========]}}},
 {path=[========[
 ReplicatedStorage/Modules/StatusEffects/KillerExclusive/Resonance]========],edits={{[========[
 [1] = 2.5,
@@ -347,4 +385,4 @@ if not ok then
  error("Update failed; original Sources restored: "..tostring(err))
 end
 if not existing then local target=Instance.new("ObjectValue");target.Name="AddedHelper";target.Value=helper;target.Parent=backup end
-print("Jane updated, Subspaced tinted pink in both effect modes, and n7 clone lifespan bar added. Save and restart Play. Backup: "..backup:GetFullName())
+print("Jane updated, Crystal Pitch camera corrected, Subspaced tinted pink in both effect modes, and n7 clone lifespan bar added. Save and restart Play. Backup: "..backup:GetFullName())

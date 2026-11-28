@@ -1688,16 +1688,19 @@ local v348 = {
 					local v313 = v312.Percent
 					v311.Parent = p_u_295.Player.PlayerGui.TemporaryUI
 					local v_u_314 = v_u_299.CFrame
-					v310:BindToRenderStep(v_u_7.NextRenderName(), Enum.RenderPriority.Camera.Value, function(p315, p316, _)
+					v310:BindToRenderStep(v_u_7.NextRenderName(), Enum.RenderPriority.Camera.Value+1, function(p315, p316, _)
 						-- upvalues: (ref) v_u_314, (copy) v_u_299, (ref) v_u_302
-						v_u_314 = v_u_299.CFrame
+						if workspace.CurrentCamera~=v_u_299 then return end
+                        v_u_314 = v_u_299.CFrame
 						local v317 = v_u_302
 						local v318 = math.min(v317, 0.75)
 						local v319 = v_u_299
 						v319.CFrame = v319.CFrame * (CFrame.new(p315) * CFrame.Angles(p316.X * v318, p316.Y * v318, p316.Z * v318))
 					end)
 					local v320 = v_u_302
-					local v321 = v_u_314
+					local function restoreCrystalCamera()
+                        if workspace.CurrentCamera==v_u_299 then v_u_299.CFrame=v_u_314 end
+                    end
 					while p_u_295 and (p_u_295.State and p_u_295.State.IsCrystalEquipped) do
 						if os.clock() - v306 > v_u_298.ChannelTime then
 							v_u_302 = v320 + v303
@@ -1772,7 +1775,7 @@ local v348 = {
 							v309.Target:PivotTo(v345)
 						end
 						v303 = v_u_3.Heartbeat:Wait()
-						v_u_299.CFrame = v321
+                        restoreCrystalCamera()
 					end
 					task.delay(0.5, function()
 						-- upvalues: (copy) v_u_307, (ref) v_u_4, (ref) v_u_6
@@ -1795,7 +1798,7 @@ local v348 = {
 					end
 					if v310 then
 						v310:Destroy()
-						v_u_299.CFrame = v321
+                        restoreCrystalCamera()
 					end
 					v_u_4:Create(v_u_308, TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
 						["Value"] = 1
