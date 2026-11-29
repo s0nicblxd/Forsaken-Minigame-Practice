@@ -265,8 +265,17 @@ local repKillers=child(game.ReplicatedStorage.Assets,"Killers");local repSlasher
 local queue={};local running
 task={spawn=function(callback)running=coroutine.create(callback);assert(coroutine.resume(running))end,delay=function(t,callback)table.insert(queue,{t,callback})end,wait=function(t)now+=t or 0;return coroutine.yield(t)end}
 local Random={new=function()return {NextInteger=function()return 2 end}end}
+
 local script=child(game.ServerScriptService,"FBSlasherTrainingBot","Script")
 function playersService:GetPlayerFromCharacter(character)if character==player.Character then return player end end
+local oldNew=Instance.new
+function Instance.new(class,parent)local object=oldNew(class,parent);if class=="ProximityPrompt"then object.Triggered=signal()end;return object end
+Enum.KeyCode={F=1,ButtonX=2};Enum.Font={GothamBold=1}
+local UDim2={fromOffset=function(x,y)return {X=x,Y=y}end,fromScale=function(x,y)return {X=x,Y=y}end}
+function task.delay(duration,callback)table.insert(queue,{duration,callback,deadline=now+duration})end
+local function expire()
+ for _,item in table.clone(queue)do if not item.fired and item.deadline<=now then item.fired=true;item[2]()end end
+end
 local warn=print
 local function startBot()
 local RunService=game:GetService("RunService")
@@ -286,12 +295,11 @@ local config=require(ReplicatedStorage.Assets.Killers.Slasher.Config)
 local prior=workspace:FindFirstChild("SlasherTrainingController")
 if prior then prior:Destroy()end
 local controller=Instance.new("Folder")
-controller.Name="SlasherTrainingController";controller:SetAttribute("TargetPlayer","");controller:SetAttribute("RagingPace",false);controller:SetAttribute("AlwaysRaging",true);controller.Parent=workspace
+controller.Name="SlasherTrainingController";controller:SetAttribute("TargetPlayer","");controller:SetAttribute("RagingPace",false);controller.Parent=workspace
 local alive,rig,actor,currentHitbox=true,nil,nil,nil
 local targetPlayer
 local tracks,connections,abilityTimers={},{},{}
 local attackGeneration=0
-local random=Random.new()
 local function cleanup(skipRig,skipController,skipScript)
  if not alive then return end
  alive=false;attackGeneration+=1
@@ -335,17 +343,9 @@ local function targetRig()
  waitingForActor=false;controller:SetAttribute("RegisteredTarget",true)
  return character
 end
-local function blocked()
- if actor.AbilitiesDisabled or rig:GetAttribute("AbilitiesDisabled")then return true end
- for _,disabled in actor.AbilityDisablers do if disabled then return true end end
- return false
-end
-local function hasStatus(name)return Statuses:PlayerHasStatus(rig,name)~=nil end
-local function stunned()return rig:GetAttribute("Stunned")or hasStatus("Stunned")end
 local function endRage()
- if not actor or not actor.State.isEnraged or controller:GetAttribute("AlwaysRaging")then return end
- actor.State.isEnraged=false;Rage.EndRage(actor)
- if controller:GetAttribute("RagingPace")then controller:SetAttribute("RagingPace",false)end
+ if not alive or not actor or not actor.State.isEnraged then return end
+ actor.State.isEnraged=false;controller:SetAttribute("RagingPace",false);Rage.EndRage(actor)
 end
 local function setup(target)
  local assets=ServerStorage:FindFirstChild("Assets")
@@ -357,17 +357,18 @@ local function setup(target)
  rig=template:Clone();rig.Name="Slasher_BlockTest";rig:SetAttribute("GuestBlockTestBot",true);rig:SetAttribute("Team","Killers");rig:SetAttribute("HitboxPriority",1);rig:RemoveTag("Replicating")
  local humanoid=assert(rig:FindFirstChildOfClass("Humanoid"),"Slasher rig has no Humanoid")
  local root=assert(rig:FindFirstChild("HumanoidRootPart")or rig.PrimaryPart,"Slasher rig has no root");rig.PrimaryPart=root
- humanoid.MaxHealth=1000;humanoid.Health=1000;humanoid.WalkSpeed=config.Speed or 9;humanoid.DisplayName="Slasher — Block Test"
+ humanoid.MaxHealth=1000;humanoid.Health=1000;humanoid.WalkSpeed=0;humanoid.AutoRotate=false;humanoid.DisplayName="Slasher — Parry Test"
  for _,part in rig:GetDescendants()do
   if part:IsA("BasePart")then part.Anchored=false end
   if part:IsA("Script")or part:IsA("LocalScript")then part:Destroy()end
  end
+ root.Anchored=true
  for _,name in {"SpeedMultipliers","ResistanceMultipliers"}do
   if not rig:FindFirstChild(name)then local folder=Instance.new("Folder");folder.Name=name;folder.Parent=rig end
  end
  local players=workspace:FindFirstChild("Players")or Instance.new("Folder");players.Name="Players";players.Parent=workspace
  local folder=players:FindFirstChild("Killers")or Instance.new("Folder");folder.Name="Killers";folder.Parent=players
- rig.Parent=folder;rig:PivotTo(target.PrimaryPart.CFrame*CFrame.new(0,0,-9));pcall(function()root:SetNetworkOwner(nil)end)
+ rig.Parent=folder;rig:PivotTo(target.PrimaryPart.CFrame*CFrame.new(0,0,-4.5))
  actor={Rig=rig,Player=rig,Config=config,ActorName="Slasher",ActorType="Killer",ActorSkin="Default",Behavior={},Cache={},State={},Instances={},Meta={},Animations=tracks,AbilityDisablers={}}
  function actor:GetPivot()return rig:GetPivot()end
  function actor:DisableAbilities(source,active,duration)
@@ -375,91 +376,97 @@ local function setup(target)
   if active then
    attackGeneration+=1
    if currentHitbox then currentHitbox:Cancel();currentHitbox=nil end
-   for _,name in {"Slash","EnragedSlash","Behead"}do if tracks[name]then tracks[name]:Stop(.05)end end
-   if source=="Stunned"and rig.Parent then humanoid.WalkSpeed=0;humanoid:MoveTo(root.Position);humanoid.AutoRotate=true end
+   for _,track in tracks do track:Stop(.05)end
   end
   if duration then task.delay(duration,function()if alive and abilityTimers[source]==token then self:DisableAbilities(source,not active)end end)end
  end
  Actors.CurrentActors[rig]=actor
  table.insert(connections,rig.Destroying:Connect(function()cleanup(true,false)end));table.insert(connections,humanoid.Died:Connect(function()cleanup()end))
- table.insert(connections,controller:GetAttributeChangedSignal("RagingPace"):Connect(function()
-  if not alive then return end
-  if controller:GetAttribute("RagingPace")then
-   if actor.State.isEnraged then return end
-   actor.State.isEnraged=true;Rage.StartRage(actor)
-   local generation=rig:GetAttribute("FBRagingSerial")
-   task.delay(config.EnragedTime or 15,function()if alive and rig:GetAttribute("FBRagingSerial")==generation then endRage()end end)
-  elseif controller:GetAttribute("AlwaysRaging")then controller:SetAttribute("RagingPace",true)
-  else endRage()end
- end))
- table.insert(connections,controller:GetAttributeChangedSignal("AlwaysRaging"):Connect(function()
-  if not alive then return end
-  if controller:GetAttribute("AlwaysRaging")then controller:SetAttribute("RagingPace",true)else endRage()end
- end))
- controller:SetAttribute("RagingPace",true)
  local animator=humanoid:FindFirstChildOfClass("Animator")or Instance.new("Animator",humanoid)
- for _,name in {"Idle","Walk","Slash","EnragedSlash","Behead"}do
+ for _,name in {"Idle","Slash","EnragedSlash"}do
   local id=config.Animations[name]
   if type(id)=="string"and id~=""then
    local animation=Instance.new("Animation");animation.AnimationId=id
    local ok,track=pcall(function()return animator:LoadAnimation(animation)end);animation:Destroy()
-   if ok then track.Looped=name=="Idle"or name=="Walk";track.Priority=track.Looped and Enum.AnimationPriority.Movement or Enum.AnimationPriority.Action;tracks[name]=track end
+   if ok then track.Looped=name=="Idle";track.Priority=track.Looped and Enum.AnimationPriority.Movement or Enum.AnimationPriority.Action;tracks[name]=track end
   end
  end
- local function locomotion(moving)
-  local wanted=moving and "Walk"or "Idle"
-  for _,name in {"Idle","Walk"}do local track=tracks[name];if track then if name==wanted then if not track.IsPlaying then track:Play(.15)end elseif track.IsPlaying then track:Stop(.15)end end end
+ if tracks.Idle then tracks.Idle:Play(.15)end
+ local billboard=Instance.new("BillboardGui");billboard.Name="TestCountdown";billboard.Size=UDim2.fromOffset(260,60);billboard.StudsOffset=Vector3.new(0,4,0);billboard.AlwaysOnTop=true;billboard.MaxDistance=35;billboard.Parent=root
+ local label=Instance.new("TextLabel");label.Size=UDim2.fromScale(1,1);label.BackgroundTransparency=1;label.TextColor3=Color3.new(1,1,1);label.TextStrokeTransparency=.2;label.TextSize=20;label.Font=Enum.Font.GothamBold;label.Parent=billboard
+ local prompt=Instance.new("ProximityPrompt");prompt.Name="TestRagingSlash";prompt.ActionText="Test Raging Slash";prompt.ObjectText="Slasher";prompt.KeyboardKeyCode=Enum.KeyCode.F;prompt.GamepadKeyCode=Enum.KeyCode.ButtonX;prompt.Enabled=true;prompt.HoldDuration=0;prompt.MaxActivationDistance=7;prompt.RequiresLineOfSight=false;prompt.Parent=root
+ local busy=false
+ local function status(state,text)
+  if not alive then return end
+  controller:SetAttribute("TestState",state);label.Text=text
  end
- local function trainAttack(character)
-  if blocked()or stunned()or hasStatus("Helpless")or not character.PrimaryPart or not registeredActor(character,Players:GetPlayerFromCharacter(character))then return end
-  local generation=attackGeneration
-  local move=random:NextInteger(1,2)==1 and "Slash"or "Behead"
-  local enraged=actor.State.isEnraged==true
-  rig:SetAttribute("LastAttack",move);humanoid:MoveTo(root.Position);humanoid.AutoRotate=false;locomotion(false)
+ local function liveCharacter(player,character)
+  local hum=character and character:FindFirstChildOfClass("Humanoid")
+  return player and player.Parent==Players and player.Character==character and character.Parent and character.PrimaryPart and hum and hum.Health>0 and registeredActor(character,player)
+ end
+ local function face(character)
   local pos=character.PrimaryPart.Position;local flat=Vector3.new(pos.X,root.Position.Y,pos.Z)
   if(flat-root.Position).Magnitude>.01 then root.CFrame=CFrame.lookAt(root.Position,flat)end
-  local animation=enraged and move=="Slash"and "EnragedSlash"or move
-  if tracks[animation]then tracks[animation]:Play(.05)end
-  if config.Sounds.Swing then Sounds:Play(config.Sounds.Swing,{Parent=root})end
-  task.wait(config[move.."Windup"]or(move=="Slash"and .2 or .45))
-  if not alive or not rig.Parent or humanoid.Health<=0 then return end
-  if generation~=attackGeneration or blocked()or stunned()or hasStatus("Helpless")then humanoid.AutoRotate=true;return end
-  local slash=move=="Slash"
-  currentHitbox=Hitboxes:CreateHitbox(rig,{
-   Size=slash and Vector3.new(4.5,6,7.5)or Vector3.new(8,2,7),CFrameOffset=CFrame.new(0,0,slash and -1.75 or -2),AbilityType=slash and "MainAbility"or "AltAbility1",
-   IsProjectile=false,Time=config[move.."Linger"]or .25,Knockback=2,HitMultiple=false,ExecuteOnKill=false,
-   HitFilter=function(victim)return registeredActor(victim,Players:GetPlayerFromCharacter(victim))~=nil end,
-   Damage=function(victim)
-    local hum=victim:FindFirstChildOfClass("Humanoid");if not hum then return 0 end
-    local damage=config[(enraged and "Enraged"or "")..move.."Damage"]or config[move.."Damage"]or 20
-    return math.min(damage,math.max(0,hum.Health-1))
-   end,
-   Connections={Hit=function(victim)
-    if not alive then return end
-    if config.Sounds.Hit then Sounds:Play(config.Sounds.Hit,{Parent=root})end
-    Util:CreateSpeedMultiplier(victim,1.5,"SlasherTestHit",slash and 1.25 or .9)
-    if not slash then Statuses:ApplyStatus(victim,"Helpless",{Level=1,Duration=8})end
-    endRage()
-   end}
-  })
-  task.wait((config[move.."Linger"]or .25)+.1);currentHitbox=nil
-  if alive and rig.Parent then humanoid.AutoRotate=true end
  end
- print("[Slasher Test Bot] Ready: M1/Behead 50/50, current Slasher damage, no bleeding or executions. AlwaysRaging is ON. Disable that controller attribute to test rage ending/linger. Delete that controller to stop.")
- local nextAttack=os.clock()+2
- while alive and rig.Parent and humanoid.Health>0 do
-  local character=targetRig()
-  local multiplier=1
-  for _,value in rig.SpeedMultipliers:GetChildren()do if value:IsA("NumberValue")then multiplier*=value.Value end end
-  local slow=Statuses:PlayerHasStatus(rig,"Slowness");if slow then multiplier*=math.max(0,1-.1*slow.Level)end
-  humanoid.WalkSpeed=stunned()and 0 or(actor.State.isEnraged and config.EnragedSpeed or config.Speed or 9)*multiplier
-  if character then
-   local distance=(character.PrimaryPart.Position-root.Position).Magnitude
-   if distance>4.5 then humanoid:MoveTo(character.PrimaryPart.Position);locomotion(not stunned())
-   else humanoid:MoveTo(root.Position);locomotion(false);if os.clock()>=nextAttack and not blocked()and not stunned()and not hasStatus("Helpless")then trainAttack(character);nextAttack=os.clock()+2.5 end end
-  else humanoid:MoveTo(root.Position);locomotion(false)end
-  task.wait(.1)
+ local function finishTrial()
+  endRage()
+  while alive and rig.Parent and(rig:GetAttribute("Invincible")or rig:GetAttribute("Stunned"))do
+   local deadline=rig:GetAttribute("FBRagingLingerUntil")
+   local remaining=type(deadline)=="number"and math.max(0,deadline-workspace:GetServerTimeNow())or 0
+   if remaining>0 then status("Linger",string.format("Try Parry — %.1fs protection",remaining))else status("Recovering","Recovering…")end
+   task.wait(.05)
+  end
+  if alive and rig.Parent then busy=false;prompt.Enabled=true;controller:SetAttribute("Countdown",0);status("Ready","Press F to test")end
  end
+ table.insert(connections,prompt.Triggered:Connect(function(player)
+  local character=player and player.Character
+  if not alive or busy or not liveCharacter(player,character)or rig:GetAttribute("Stunned")or rig:GetAttribute("Invincible")then return end
+  if(character.PrimaryPart.Position-root.Position).Magnitude>prompt.MaxActivationDistance+1 then return end
+  busy=true;prompt.Enabled=false
+  task.spawn(function()
+   local ok,err=xpcall(function()
+    for remaining=2,1,-1 do
+     if not alive or not liveCharacter(player,character)then return end
+     controller:SetAttribute("Countdown",remaining);status("Countdown",tostring(remaining));task.wait(1)
+    end
+    if not alive or not liveCharacter(player,character)then return end
+    character:FindFirstChildOfClass("Humanoid").Health=character:FindFirstChildOfClass("Humanoid").MaxHealth
+    humanoid.Health=humanoid.MaxHealth
+    controller:SetAttribute("Countdown",0);controller:SetAttribute("RagingPace",true)
+    actor.State.isEnraged=true;Rage.StartRage(actor);face(character)
+    status("Slash","Block now!")
+    local generation=attackGeneration
+    local animation=tracks.EnragedSlash or tracks.Slash;if animation then animation:Play(.025)end
+    if config.Sounds.Swing then Sounds:Play(config.Sounds.Swing,{Parent=root})end
+    task.wait(config.SlashWindup or .2)
+    if not alive or generation~=attackGeneration or not liveCharacter(player,character)then return end
+    local ended=false
+    local function finishSlash()
+     if ended or not alive then return end
+     ended=true;endRage();status("Linger","Try Parry — 1.5s protection")
+    end
+    local damage=config.EnragedSlashDamage or config.SlashDamage or 25
+    currentHitbox=Hitboxes:CreateHitbox(rig,{
+     Size=Vector3.new(4.5,6,7.5),CFrameOffset=CFrame.new(0,0,-1.75),AbilityType="MainAbility",IsProjectile=false,
+     Target=character,Time=config.SlashLinger or .25,Knockback=2,HitMultiple=false,ExecuteOnKill=false,
+     HitFilter=function(victim)return victim==character and not not liveCharacter(player,character) and player.Character==character end,
+     Damage=function(victim)local hum=victim:FindFirstChildOfClass("Humanoid");return hum and math.min(damage,math.max(0,hum.Health-1))or 0 end,
+     Connections={Hit=function()
+      if config.Sounds.Hit then Sounds:Play(config.Sounds.Hit,{Parent=root})end
+      finishSlash()
+     end,Ended=finishSlash}
+    })
+    local deadline=os.clock()+(config.SlashLinger or .25)+1
+    while alive and not ended and os.clock()<deadline do task.wait(.03)end
+    if currentHitbox then currentHitbox:Cancel();currentHitbox=nil end
+    finishSlash()
+   end,debug.traceback)
+   if not ok then warn("[Slasher Test Bot] Trial failed: "..tostring(err))end
+   finishTrial()
+  end)
+ end))
+ face(target);status("Ready","Press F to test")
+ print("[Slasher Test Bot] Stationary fixture ready. Press F: 2s countdown, restore your HP, one enraged Slash, then 1.5s lingering invincibility. It resets when protection/stun has cleared.")
 end
 task.spawn(function()
  local ok,err=xpcall(function()
@@ -467,45 +474,46 @@ task.spawn(function()
   repeat target=targetRig();if not target and alive then task.wait(.25)end until target or not alive
   if alive then setup(target)end
  end,debug.traceback)
- if not ok then warn("[Slasher Test Bot] "..tostring(err))end
- cleanup()
+ if not ok then warn("[Slasher Test Bot] "..tostring(err));cleanup()end
 end)
 print("[Slasher Test Bot] Server Script started; waiting for a living, registered player character.")
 
 end
 startBot()
 local controller=assert(workspace:FindFirstChild("SlasherTrainingController"))
-assert(controller:GetAttribute("RegisteredTarget")==false and not killers:FindFirstChild("Slasher_BlockTest")and #hits==0,"unregistered Guest was attacked")
-for i=1,4 do assert(coroutine.resume(running))end
-assert(not killers:FindFirstChild("Slasher_BlockTest")and #hits==0)
-local guestActor={Rig=player.Character,ActorName="Guest1337",Behavior={}}
-Actors.CurrentActors[player]=guestActor
-assert(coroutine.resume(running));assert(not killers:FindFirstChild("Slasher_BlockTest")and #hits==0,"Guest with missing OnHit was attacked")
-guestActor.Behavior.OnHit=function()end
+assert(controller:GetAttribute("RegisteredTarget")==false and not killers:FindFirstChild("Slasher_BlockTest")and #hits==0)
+local guest={Rig=player.Character,ActorName="Guest1337",Behavior={OnHit=function()end}}
+Actors.CurrentActors[player]=guest
 assert(coroutine.resume(running))
-local rig=assert(killers:FindFirstChild("Slasher_BlockTest"));local actor=Actors.CurrentActors[rig]
-assert(actor and actor.State and actor.Instances and actor.Meta and actor.Animations)
-assert(controller:GetAttribute("RegisteredTarget")==true)
-for i=1,40 do assert(coroutine.resume(running))end
-assert(#hits>0 and hits[1].Damage(player.Character)==35 and hits[1].AbilityType=="AltAbility1"and hits[1].IsProjectile==false)
-assert(hits[1].HitFilter(player.Character))
-local impostor=Instance.new("Model");assert(not hits[1].HitFilter(impostor),"unregistered rig passed hit filter")
-controller:SetAttribute("RagingPace",true);assert(actor.State.isEnraged and rig:GetAttribute("Invincible")==1)
-for i=1,40 do assert(coroutine.resume(running))end
-assert(hits[#hits].Damage(player.Character)==35)
-assert(controller:GetAttribute("AlwaysRaging")and actor.State.isEnraged)
-controller:SetAttribute("RagingPace",false);assert(controller:GetAttribute("RagingPace")and actor.State.isEnraged)
-for _,timer in table.clone(queue)do if timer[1]==15 then timer[2]()end end
-assert(actor.State.isEnraged and rig:GetAttribute("Invincible")==1,"duration ended constant rage")
-hits[#hits].Connections.Hit(player.Character)
-assert(actor.State.isEnraged and not rig:GetAttribute("FBRagingLingerUntil"),"landing a hit ended constant rage")
-controller:SetAttribute("AlwaysRaging",false);assert(not actor.State.isEnraged and rig:GetAttribute("FBRagingLingerUntil"))
-controller:SetAttribute("AlwaysRaging",true);assert(actor.State.isEnraged and not rig:GetAttribute("FBRagingLingerUntil"))
-Actors.CurrentActors[player]=nil
-for i=1,4 do assert(coroutine.resume(running))end
-local number=#hits
-for i=1,40 do assert(coroutine.resume(running))end
-assert(#hits==number,"bot kept attacking a target after server actor removal")
-controller:Destroy();assert(not rig.Parent and not Actors.CurrentActors[rig]and not script.Parent)
-assert(coroutine.resume(running))
-print("PASS server bot: unregistered/missing-OnHit Guest pauses, registration resumes, constant rage on startup/hit/expiry, opt-out/re-enable, explicit tags, stale rig filter, actor removal and host cleanup")
+local rig=assert(killers:FindFirstChild("Slasher_BlockTest"));local actor=Actors.CurrentActors[rig];local root=rig.PrimaryPart
+local prompt=assert(root:FindFirstChild("TestRagingSlash"));local hum=rig.Humanoid
+assert(root.Anchored and hum.WalkSpeed==0 and prompt.Enabled and prompt.KeyboardKeyCode==Enum.KeyCode.F)
+assert(controller:GetAttribute("TestState")=="Ready"and #hits==0 and not actor.State.isEnraged)
+local character=player.Character;local victimHum=character.Humanoid or character:FindFirstChildOfClass("Humanoid");victimHum.Health=20;victimHum.MaxHealth=100
+prompt.Triggered:Fire(player)
+assert(not prompt.Enabled and controller:GetAttribute("Countdown")==2 and victimHum.Health==20 and #hits==0)
+local trial=running;prompt.Triggered:Fire(player);assert(running==trial,"duplicate F started another trial")
+assert(coroutine.resume(running));assert(controller:GetAttribute("Countdown")==1 and victimHum.Health==20 and #hits==0)
+assert(coroutine.resume(running));assert(victimHum.Health==100 and actor.State.isEnraged and rig:GetAttribute("Invincible")==1 and #hits==0)
+assert(coroutine.resume(running));assert(#hits==1 and hits[1].AbilityType=="MainAbility"and hits[1].IsProjectile==false and hits[1].Target==character)
+assert(hits[1].Damage(character)==25 and hits[1].HitFilter(character))
+assert(not hits[1].HitFilter(Instance.new("Model")))
+-- Simulate a successful Guest block: native Hit callback is skipped; Ended still closes rage.
+hits[1].Connections.Ended()
+assert(not actor.State.isEnraged and rig:GetAttribute("Invincible")==1 and rig:GetAttribute("FBRagingLingerUntil")==now+1.5)
+assert(controller:GetAttribute("TestState")=="Linger")
+assert(coroutine.resume(running));assert(not prompt.Enabled)
+rig:SetAttribute("Stunned",true);now+=2;expire();assert(coroutine.resume(running));assert(not prompt.Enabled,"prompt rearmed during stun")
+rig:SetAttribute("Stunned",nil);assert(coroutine.resume(running));assert(prompt.Enabled and controller:GetAttribute("TestState")=="Ready"and #hits==1)
+-- Repeat an unblocked trial and verify Hit plus Ended do not stack/extend the grace window.
+prompt.Triggered:Fire(player);assert(coroutine.resume(running));assert(coroutine.resume(running));assert(coroutine.resume(running))
+assert(#hits==2);hits[2].Connections.Hit();local deadline=rig:GetAttribute("FBRagingLingerUntil");hits[2].Connections.Ended();assert(rig:GetAttribute("FBRagingLingerUntil")==deadline)
+assert(coroutine.resume(running));now+=2;expire();assert(coroutine.resume(running));assert(prompt.Enabled)
+-- A respawn during countdown cannot heal or hit the old character.
+victimHum.Health=15;prompt.Triggered:Fire(player);player.Character=Instance.new("Model")
+assert(coroutine.resume(running));assert(#hits==2 and victimHum.Health==15 and prompt.Enabled)
+player.Character=character
+-- Deletion during a countdown must remove actor/host and prevent a late attack.
+prompt.Triggered:Fire(player);controller:Destroy();assert(not rig.Parent and not Actors.CurrentActors[rig]and not script.Parent)
+assert(coroutine.resume(running));assert(#hits==2)
+print("PASS standing server fixture: F/2s/heal/one enraged Slash, blocked and hit endings, 1.5s linger, stun-safe rearm, duplicate trigger, respawn and cleanup")

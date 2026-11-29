@@ -24,7 +24,7 @@ Start Play and use the **SERVER** Command Bar. Paste **Spawn-Slasher-Training-Bo
 
 The bot entry in this folder has been replaced by the current launcher. It creates a real ServerScriptService Script rather than running gameplay modules directly in Command Bar context. The previous direct version could not resolve the live Guest actor, skipping OnHit, guard break, and parry arming. See [the server-bot repair](../forsaken-battles-slasher-server-bot/README.md) for current implementation and verification.
 
-It retains M1/Behead 50/50 training, current Slasher damage, and AlwaysRaging enabled by default. Disable that controller attribute to test the ending/linger window. A registered target actor is now required before attacks; stale or missing actors are not treated as successful blocks.
+It is now a stationary F-prompt fixture: 2s countdown, restore HP, one enraged Slash, then the existing 1.5s lingering invincibility for parry testing. It automatically becomes ready again after protection/stun clears.
 
 ## Verification
 
