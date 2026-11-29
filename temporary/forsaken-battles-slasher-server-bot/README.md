@@ -8,6 +8,12 @@ The launcher replaces the old bot/controller and creates ServerScriptService.FBS
 
 The original bot link in ../forsaken-battles-slasher-repair/Spawn-Slasher-Training-Bot.command.luau now contains the same launcher for compatibility.
 
+## Constant Raging Pace
+
+The bot now starts with **AlwaysRaging=true**. It enters Raging Pace as soon as its registered target is ready, stays enraged after landing hits, and ignores the normal rage duration. Turning RagingPace off alone cannot interrupt this training mode.
+
+To test the 1.5s ending/linger window, disable **Workspace.SlasherTrainingController.AlwaysRaging**. Re-enable it to immediately restore constant rage. This only changes the training bot; live Slasher and Guest combat rules stay as installed.
+
 ## Why this change
 
 The supplied trace reports correct BOT PACKET values (MainAbility for Slash, AltAbility1 for Behead, projectile=false), but every Guest CONTACT reports registered=false and no Guest OnHit is called. The observed bot module context cannot find the target's gameplay actor. That skips the block-break and successful-block/parry logic; independently applied Resistance can still reduce damage, making special attacks appear blockable.
@@ -20,10 +26,10 @@ If it remains paused, send its `[Slasher Test Bot]` startup message: that would 
 
 ## Retained behavior
 
-M1/Behead rolls remain 50/50. Behead damage reads 25 normally / 35 enraged from the current Slasher Config. M1 and Behead have explicit ability metadata and IsProjectile=false. The bot still adds no bleeding, rewards or executions and budgets direct damage to leave one HP before other combat modifiers. Its RagingPace controller attribute still exercises current rage protection and the existing 1.5s linger/parry exception. This remains a block-training bot, not a full Gashing Wound AI.
+M1/Behead rolls remain 50/50. Behead damage reads 25 normally / 35 enraged from the current Slasher Config. M1 and Behead have explicit ability metadata and IsProjectile=false. The bot still adds no bleeding, rewards or executions and budgets direct damage to leave one HP before other combat modifiers. Its AlwaysRaging controller attribute supports constant rage or testing the existing 1.5s linger/parry exception. This remains a block-training bot, not a full Gashing Wound AI.
 
 ## Verification
 
-All production Sources and three test suites compile and pass mocked runtime checks. The actual bot body waits with no target actor, rejects Guest without OnHit, resumes after registration, supplies explicit Behead metadata and current 25/35 damage, filters stale rigs, pauses after actor removal, and cleans up its rig/registry entry/host. The actual launcher runs with script=nil, creates an explicitly server-running Script containing the exact body, and replaces the old host/controller. The integration suite executes full Guest and Hitboxes implementations: Behead breaks block and applies the existing reduced hit, M1 is ignored and arms Parry, and the actual Parry callback hits the attacker.
+All production Sources and three test suites compile and pass mocked runtime checks. The actual bot body waits with no target actor, rejects Guest without OnHit, resumes after registration, supplies explicit Behead metadata and current enraged damage, retains rage after expiry/hit, supports disabling/re-enabling constant rage, filters stale rigs, pauses after actor removal, and cleans up its rig/registry entry/host. The actual launcher runs with script=nil, creates an explicitly server-running Script containing the exact body, and replaces the old host/controller. The integration suite executes full Guest and Hitboxes implementations: Behead breaks block and applies the existing reduced hit, M1 is ignored and arms Parry, and the actual Parry callback hits the attacker.
 
 Live Studio testing remains necessary to confirm the actor registry is shared in the user's running place. Asset-permission sound warnings are unrelated and unchanged.

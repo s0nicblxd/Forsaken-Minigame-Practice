@@ -286,7 +286,7 @@ local config=require(ReplicatedStorage.Assets.Killers.Slasher.Config)
 local prior=workspace:FindFirstChild("SlasherTrainingController")
 if prior then prior:Destroy()end
 local controller=Instance.new("Folder")
-controller.Name="SlasherTrainingController";controller:SetAttribute("TargetPlayer","");controller:SetAttribute("RagingPace",false);controller.Parent=workspace
+controller.Name="SlasherTrainingController";controller:SetAttribute("TargetPlayer","");controller:SetAttribute("RagingPace",false);controller:SetAttribute("AlwaysRaging",true);controller.Parent=workspace
 local alive,rig,actor,currentHitbox=true,nil,nil,nil
 local targetPlayer
 local tracks,connections,abilityTimers={},{},{}
@@ -343,7 +343,7 @@ end
 local function hasStatus(name)return Statuses:PlayerHasStatus(rig,name)~=nil end
 local function stunned()return rig:GetAttribute("Stunned")or hasStatus("Stunned")end
 local function endRage()
- if not actor or not actor.State.isEnraged then return end
+ if not actor or not actor.State.isEnraged or controller:GetAttribute("AlwaysRaging")then return end
  actor.State.isEnraged=false;Rage.EndRage(actor)
  if controller:GetAttribute("RagingPace")then controller:SetAttribute("RagingPace",false)end
 end
@@ -389,8 +389,14 @@ local function setup(target)
    actor.State.isEnraged=true;Rage.StartRage(actor)
    local generation=rig:GetAttribute("FBRagingSerial")
    task.delay(config.EnragedTime or 15,function()if alive and rig:GetAttribute("FBRagingSerial")==generation then endRage()end end)
+  elseif controller:GetAttribute("AlwaysRaging")then controller:SetAttribute("RagingPace",true)
   else endRage()end
  end))
+ table.insert(connections,controller:GetAttributeChangedSignal("AlwaysRaging"):Connect(function()
+  if not alive then return end
+  if controller:GetAttribute("AlwaysRaging")then controller:SetAttribute("RagingPace",true)else endRage()end
+ end))
+ controller:SetAttribute("RagingPace",true)
  local animator=humanoid:FindFirstChildOfClass("Animator")or Instance.new("Animator",humanoid)
  for _,name in {"Idle","Walk","Slash","EnragedSlash","Behead"}do
   local id=config.Animations[name]
@@ -439,7 +445,7 @@ local function setup(target)
   task.wait((config[move.."Linger"]or .25)+.1);currentHitbox=nil
   if alive and rig.Parent then humanoid.AutoRotate=true end
  end
- print("[Slasher Test Bot] Ready: M1/Behead 50/50, current Slasher damage, no bleeding or executions. Toggle Workspace.SlasherTrainingController's RagingPace attribute to test rage/linger. Delete that controller to stop.")
+ print("[Slasher Test Bot] Ready: M1/Behead 50/50, current Slasher damage, no bleeding or executions. AlwaysRaging is ON. Disable that controller attribute to test rage ending/linger. Delete that controller to stop.")
  local nextAttack=os.clock()+2
  while alive and rig.Parent and humanoid.Health>0 do
   local character=targetRig()
@@ -481,13 +487,20 @@ local rig=assert(killers:FindFirstChild("Slasher_BlockTest"));local actor=Actors
 assert(actor and actor.State and actor.Instances and actor.Meta and actor.Animations)
 assert(controller:GetAttribute("RegisteredTarget")==true)
 for i=1,40 do assert(coroutine.resume(running))end
-assert(#hits>0 and hits[1].Damage(player.Character)==25 and hits[1].AbilityType=="AltAbility1"and hits[1].IsProjectile==false)
+assert(#hits>0 and hits[1].Damage(player.Character)==35 and hits[1].AbilityType=="AltAbility1"and hits[1].IsProjectile==false)
 assert(hits[1].HitFilter(player.Character))
 local impostor=Instance.new("Model");assert(not hits[1].HitFilter(impostor),"unregistered rig passed hit filter")
 controller:SetAttribute("RagingPace",true);assert(actor.State.isEnraged and rig:GetAttribute("Invincible")==1)
 for i=1,40 do assert(coroutine.resume(running))end
 assert(hits[#hits].Damage(player.Character)==35)
-controller:SetAttribute("RagingPace",false);assert(not actor.State.isEnraged and rig:GetAttribute("FBRagingLingerUntil"))
+assert(controller:GetAttribute("AlwaysRaging")and actor.State.isEnraged)
+controller:SetAttribute("RagingPace",false);assert(controller:GetAttribute("RagingPace")and actor.State.isEnraged)
+for _,timer in table.clone(queue)do if timer[1]==15 then timer[2]()end end
+assert(actor.State.isEnraged and rig:GetAttribute("Invincible")==1,"duration ended constant rage")
+hits[#hits].Connections.Hit(player.Character)
+assert(actor.State.isEnraged and not rig:GetAttribute("FBRagingLingerUntil"),"landing a hit ended constant rage")
+controller:SetAttribute("AlwaysRaging",false);assert(not actor.State.isEnraged and rig:GetAttribute("FBRagingLingerUntil"))
+controller:SetAttribute("AlwaysRaging",true);assert(actor.State.isEnraged and not rig:GetAttribute("FBRagingLingerUntil"))
 Actors.CurrentActors[player]=nil
 for i=1,4 do assert(coroutine.resume(running))end
 local number=#hits
@@ -495,4 +508,4 @@ for i=1,40 do assert(coroutine.resume(running))end
 assert(#hits==number,"bot kept attacking a target after server actor removal")
 controller:Destroy();assert(not rig.Parent and not Actors.CurrentActors[rig]and not script.Parent)
 assert(coroutine.resume(running))
-print("PASS server bot: unregistered/missing-OnHit Guest pauses, registration resumes, 25/35 damage, explicit tags, stale rig filter, actor removal and host cleanup")
+print("PASS server bot: unregistered/missing-OnHit Guest pauses, registration resumes, constant rage on startup/hit/expiry, opt-out/re-enable, explicit tags, stale rig filter, actor removal and host cleanup")

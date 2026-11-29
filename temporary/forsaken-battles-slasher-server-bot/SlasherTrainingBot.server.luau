@@ -15,7 +15,7 @@ local config=require(ReplicatedStorage.Assets.Killers.Slasher.Config)
 local prior=workspace:FindFirstChild("SlasherTrainingController")
 if prior then prior:Destroy()end
 local controller=Instance.new("Folder")
-controller.Name="SlasherTrainingController";controller:SetAttribute("TargetPlayer","");controller:SetAttribute("RagingPace",false);controller.Parent=workspace
+controller.Name="SlasherTrainingController";controller:SetAttribute("TargetPlayer","");controller:SetAttribute("RagingPace",false);controller:SetAttribute("AlwaysRaging",true);controller.Parent=workspace
 local alive,rig,actor,currentHitbox=true,nil,nil,nil
 local targetPlayer
 local tracks,connections,abilityTimers={},{},{}
@@ -72,7 +72,7 @@ end
 local function hasStatus(name)return Statuses:PlayerHasStatus(rig,name)~=nil end
 local function stunned()return rig:GetAttribute("Stunned")or hasStatus("Stunned")end
 local function endRage()
- if not actor or not actor.State.isEnraged then return end
+ if not actor or not actor.State.isEnraged or controller:GetAttribute("AlwaysRaging")then return end
  actor.State.isEnraged=false;Rage.EndRage(actor)
  if controller:GetAttribute("RagingPace")then controller:SetAttribute("RagingPace",false)end
 end
@@ -118,8 +118,14 @@ local function setup(target)
    actor.State.isEnraged=true;Rage.StartRage(actor)
    local generation=rig:GetAttribute("FBRagingSerial")
    task.delay(config.EnragedTime or 15,function()if alive and rig:GetAttribute("FBRagingSerial")==generation then endRage()end end)
+  elseif controller:GetAttribute("AlwaysRaging")then controller:SetAttribute("RagingPace",true)
   else endRage()end
  end))
+ table.insert(connections,controller:GetAttributeChangedSignal("AlwaysRaging"):Connect(function()
+  if not alive then return end
+  if controller:GetAttribute("AlwaysRaging")then controller:SetAttribute("RagingPace",true)else endRage()end
+ end))
+ controller:SetAttribute("RagingPace",true)
  local animator=humanoid:FindFirstChildOfClass("Animator")or Instance.new("Animator",humanoid)
  for _,name in {"Idle","Walk","Slash","EnragedSlash","Behead"}do
   local id=config.Animations[name]
@@ -168,7 +174,7 @@ local function setup(target)
   task.wait((config[move.."Linger"]or .25)+.1);currentHitbox=nil
   if alive and rig.Parent then humanoid.AutoRotate=true end
  end
- print("[Slasher Test Bot] Ready: M1/Behead 50/50, current Slasher damage, no bleeding or executions. Toggle Workspace.SlasherTrainingController's RagingPace attribute to test rage/linger. Delete that controller to stop.")
+ print("[Slasher Test Bot] Ready: M1/Behead 50/50, current Slasher damage, no bleeding or executions. AlwaysRaging is ON. Disable that controller attribute to test rage ending/linger. Delete that controller to stop.")
  local nextAttack=os.clock()+2
  while alive and rig.Parent and humanoid.Health>0 do
   local character=targetRig()
