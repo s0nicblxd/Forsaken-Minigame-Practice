@@ -22,9 +22,9 @@ UPD's normal startup flash is retained. The old code entirely omitted that effec
 
 Start Play and use the **SERVER** Command Bar. Paste **Spawn-Slasher-Training-Bot.command.luau** and run it. It creates Workspace.SlasherTrainingController and follows a living player. Its TargetPlayer attribute can select a username. Delete the controller to stop it, or run the script again to replace the previous bot.
 
-The original failure was `script.Destroying`: Command Bar code has no script instance. This version owns an actual controller Folder, connects to that object's Destroying event, and cleans up its rig, statuses, current hitbox and actor registry entry. Rig destruction/death also stops it. It includes the current actor State/Instances/Meta/Animations fields and reads the current Slasher Config, including Behead 25 normally and 35 enraged. Stun cancels its in-flight attack and stops its movement.
+The bot entry in this folder has been replaced by the current launcher. It creates a real ServerScriptService Script rather than running gameplay modules directly in Command Bar context. The previous direct version could not resolve the live Guest actor, skipping OnHit, guard break, and parry arming. See [the server-bot repair](../forsaken-battles-slasher-server-bot/README.md) for current implementation and verification.
 
-It remains the original **M1/Behead 50/50 block-training bot**, not a full four-ability AI. It adds no bleeding, rewards or executions, and budgets direct hit damage to leave one HP before other combat modifiers. Toggle the controller's **RagingPace** attribute on to test current rage invincibility/enraged damage. Turn it off (or let an attack hit / the duration end) to test the 1.5s linger and Guest parry bypass. It does not apply a player-only camera tint to observers of an NPC.
+It retains M1/Behead 50/50 training, current 25/35 Behead damage, and the RagingPace controller toggle. A registered target actor is now required before attacks; stale or missing actors are not treated as successful blocks.
 
 ## Verification
 
