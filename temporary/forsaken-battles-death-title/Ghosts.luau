@@ -6,6 +6,14 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage");
 local RunService = game:GetService("RunService");
 local CollectionService = game:GetService("CollectionService");
 local SoundService = game:GetService("SoundService");
+local Bypass = SoundService:FindFirstChild("Bypass")
+if not Bypass then
+    Bypass = Instance.new("SoundGroup")
+    Bypass.Name = "Bypass"
+    Bypass.Parent = SoundService
+end
+assert(Bypass:IsA("SoundGroup"), "Bypass must be a SoundGroup")
+
 local Lighting = game:GetService("Lighting");
 local UserInputService = game:GetService("UserInputService");
 local TweenService = game:GetService("TweenService");
@@ -2949,7 +2957,7 @@ end;
 local function playHaunt(p395: userdata)
 
     Sounds:Play(Config.HauntSound, {
-        SoundGroup = SoundService.Bypass
+        SoundGroup = Bypass
     });
     local u396 = playAnim(p395, "Haunt", false);
     u14 = os.clock() + Config.HauntTime;
@@ -3480,7 +3488,7 @@ local function startView(u456: userdata)
     Sounds:Play(Config.GhostSpawnSound, {
         PlaybackSpeed = Config.GhostSpawnPitch,
         Volume = Config.GhostSpawnVolume,
-        SoundGroup = SoundService.Bypass
+        SoundGroup = Bypass
     });
     pcall(function()
 
@@ -3814,7 +3822,7 @@ local function startView(u456: userdata)
     local v517 = aimed("Cheer", "AltAbility4", Config.CheerIcon, Config.CheerCooldown, { "Survivors" }, Config.CheerRange, Config.CheerColor, function(p514: userdata, p515: number)
 
         Sounds:Play(Config.CheerSound, {
-            SoundGroup = SoundService.Bypass
+            SoundGroup = Bypass
         });
         playAnim(u456, "Cheer", false);
         local PlayerFromCharacter = Players:GetPlayerFromCharacter(p514);

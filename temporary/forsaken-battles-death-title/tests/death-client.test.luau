@@ -204,41 +204,46 @@ local function resume(thread,...)
  return thread
 end
 local task={spawn=function(fn,...)return resume(coroutine.create(fn),...)end,wait=function(delay)return coroutine.yield(delay or .01)end,
- defer=function(fn)table.insert(pending,{thread=coroutine.create(fn),time=now})end}
+ defer=function(fn)table.insert(pending,{thread=coroutine.create(fn),time=now})end,
+ delay=function(delay,fn)local thread=coroutine.create(fn);table.insert(pending,{thread=thread,time=now+delay});return thread end,
+ cancel=function(thread)for _,job in pending do if job.thread==thread then job.cancelled=true end end end}
 local function advance(delta)
  now+=delta
  local repeatWork=true
  while repeatWork do
   repeatWork=false
-  for i=#pending,1,-1 do if pending[i].time<=now then local job=table.remove(pending,i);resume(job.thread);repeatWork=true end end
+  for i=#pending,1,-1 do if pending[i].time<=now then local job=table.remove(pending,i);if not job.cancelled then resume(job.thread)end;repeatWork=true end end
  end
 end
 local service=game.GetService
-local soundService=child(game,"SoundService");child(soundService,"Bypass","SoundGroup");child(soundService,"Soundtrack","SoundGroup")
+local soundService=child(game,"SoundService");child(soundService,"Soundtrack","SoundGroup")
+child(game,"Lighting")
 local tween={Create=function()return {Play=function()end}end}
 function game:GetService(name)
  if name=="RunService"then return {IsClient=function()return true end,Heartbeat=heartbeat}end
  if name=="TweenService"then return tween end
- if name=="Debris"then return {AddItem=function(_,item)task.defer(function()item:Destroy()end)end}end
+ if name=="Debris"then return {AddItem=function(_,item,delay)task.delay(delay,function()item:Destroy()end)end}end
  return service(self,name)
 end
 local Color3={new=function()return {}end}
 local Vector2={new=function()return {}end}
 local UDim2={fromScale=function()return {}end}
 local TweenInfo={new=function()return {}end}
-Enum.EasingStyle={Sine="Sine"}
+Enum.EasingStyle={Sine="Sine",Back="Back"};Enum.EasingDirection={Out="Out"}
 local player=player("Local");players.LocalPlayer=player
 local pg=child(player,"PlayerGui","PlayerGui")
 local settings=child(child(player,"PlayerData"),"Settings")
 local toggle=child(settings,"DeathScreenEnabled","BoolValue");toggle.Value=true
 modules[put("ReplicatedStorage/Modules/DataHandler","ModuleScript")]={ReadPath=function()return settings end}
-modules[put("ReplicatedStorage/Modules/Sounds","ModuleScript")]={PlayTheme=function()return child(soundService,"deathLobby","Sound")end}
+modules[put("ReplicatedStorage/Modules/Sounds","ModuleScript")]={PlayTheme=function()local old=soundService:FindFirstChild("deathLobby");if old then return old end;return child(soundService,"deathLobby","Sound")end,Play=function()end}
 local resources=put("ReplicatedStorage/Systems/Character/QualityOfLife/DeathScreen/Resources")
-local template=child(resources,"DeathUI","ScreenGui");child(child(template,"Frame","Frame"),"DeathImage","ImageLabel")
+local template=child(resources,"DeathUI","ScreenGui");template.DisplayOrder=12;child(child(template,"Frame","Frame"),"DeathImage","ImageLabel")
+child(resources,"DeathVignette","ScreenGui")
 child(resources,"SoundGroupMuter","EqualizerSoundEffect")
 local starts,shows,stops,releases=0,0,0,0
 modules[put("ReplicatedStorage/Systems/Character/QualityOfLife/DeathScreen/DeathChoice","ModuleScript")]={
  ReleaseHud=function()releases+=1 end,
+ FreezeHud=function()end,Config={ScreenTime=3.5},
  Start=function()starts+=1;return {ShowScene=function()shows+=1 end,Stop=function()stops+=1 end}end,
 }
 local Flow=(function()
@@ -248,6 +253,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local RunService = game:GetService("RunService")
 local SoundService = game:GetService("SoundService")
+local Bypass = SoundService:FindFirstChild("Bypass")
+if not Bypass then Bypass = Instance.new("SoundGroup"); Bypass.Name = "Bypass"; Bypass.Parent = SoundService end
+assert(Bypass:IsA("SoundGroup"), "SoundService.Bypass must be a SoundGroup")
 local DataHandler = require(ReplicatedStorage.Modules.DataHandler)
 local Sounds = require(ReplicatedStorage.Modules.Sounds)
 local Network = require(ReplicatedStorage.Modules.Network)
@@ -261,7 +269,9 @@ local generation = 0
 local black
 local choice
 local music
+local vignette
 local muted = {}
+local ambientMuted = {}
 local activeCharacter
 local firstStarted = false
 local handled = setmetatable({}, {__mode = "k"})
@@ -276,8 +286,11 @@ end
 local function removeBlack()
     if black then black:Destroy(); black = nil end
     if music then music:Destroy(); music = nil end
+    if vignette then vignette:Destroy(); vignette = nil end
     for _, effect in muted do effect:Destroy() end
     table.clear(muted)
+    for sound, volume in ambientMuted do if sound.Parent and sound.Volume == 0 then sound.Volume = volume end end
+    table.clear(ambientMuted)
 end
 
 function Flow:Stop()
@@ -298,14 +311,41 @@ local function openEyes()
     for _, edge in {0, 1} do
         local eyelid = Instance.new("Frame")
         eyelid.BackgroundColor3 = Color3.new(0, 0, 0)
-        eyelid.BorderSizePixel = 0
         eyelid.AnchorPoint = Vector2.new(.5, edge)
         eyelid.Position = UDim2.fromScale(.5, edge)
         eyelid.Size = UDim2.fromScale(1, .5)
         eyelid.Parent = gui
-        TweenService:Create(eyelid, TweenInfo.new(.35, Enum.EasingStyle.Sine), {Size = UDim2.fromScale(1, 0)}):Play()
+        TweenService:Create(eyelid, TweenInfo.new(.35, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {Size = UDim2.fromScale(1, 0)}):Play()
     end
-    game:GetService("Debris"):AddItem(gui, .4)
+    game:GetService("Debris"):AddItem(gui, .35)
+end
+
+function Flow:Finish()
+    if not activeCharacter then self:Stop(); return end
+    openEyes()
+    local character = player.Character
+    local ghost = character and character:HasTag("Ghost")
+    if music then
+        music:SetAttribute("DeloadOnDeath", false)
+        if not ghost then
+            music.TimePosition = 4.84
+            music.SoundGroup = SoundService:FindFirstChild("Soundtrack")
+        end
+        music = nil
+    end
+    self:Stop()
+    local settings = DataHandler:ReadPath("Settings")
+    local epilepsy = settings and settings:FindFirstChild("EpilepsyMode", true)
+    if not (epilepsy and epilepsy.Value == true) then
+        local flash = Instance.new("ColorCorrectionEffect", game:GetService("Lighting"))
+        flash.TintColor = Color3.new(1, 1, 1)
+        flash.Brightness = .5
+        flash.Contrast = .1
+        flash.Saturation = 0
+        game:GetService("Debris"):AddItem(flash, 2)
+        TweenService:Create(flash, TweenInfo.new(2, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {Brightness = 0, Contrast = 0}):Play()
+        Sounds:Play("rbxassetid://87154692307900", {Volume = 1, Looped = false, Parent = player})
+    end
 end
 
 function Flow:First(character)
@@ -313,7 +353,7 @@ function Flow:First(character)
     firstStarted = true
     local token = generation
     task.spawn(function()
-        task.wait(2.5)
+        while generation == token and activeCharacter == character and not black do task.wait() end
         if generation ~= token or activeCharacter ~= character or player:GetAttribute("DeathChoice") ~= true then return end
         local ok, result = pcall(Choice.Start, character, music)
         if not ok then
@@ -323,7 +363,7 @@ function Flow:First(character)
             return
         end
         choice = result
-        task.wait(1)
+        task.wait(choice.Quick and 0 or Choice.Config.ScreenTime)
         if generation ~= token or not choice then return end
         openEyes()
         choice:ShowScene()
@@ -337,31 +377,43 @@ function Flow:OnDeath(character)
     self:Stop()
     if not enabled() then return end
     activeCharacter = character
-    black = screen.Resources.DeathUI:Clone()
-    black.ResetOnSpawn = false
-    black.Enabled = true
-    black.DisplayOrder = 1000
-    black.Parent = player.PlayerGui
-    local image = black.Frame:FindFirstChild("DeathImage")
-    local customImage = player:GetAttribute("DeathImage")
-    if image and type(customImage) == "string" then image.Image = customImage; image.Visible = true end
+    if character.Parent and character.Parent.Name == "Survivors" then Choice.FreezeHud() end
     local token = generation
-    task.defer(function()
+    task.spawn(function()
+        task.wait(.25)
         if token ~= generation or activeCharacter ~= character then return end
-        local sound = Sounds:PlayTheme("deathLobby", {Volume = .7, Priority = 1.2, Looped = true, SoundGroup = SoundService:FindFirstChild("Bypass")})
+        black = screen.Resources.DeathUI:Clone()
+        black.ResetOnSpawn = false
+        black.Enabled = true
+        black.Parent = player.PlayerGui
+        local image = black.Frame:FindFirstChild("DeathImage")
+        local customImage = player:GetAttribute("DeathImage")
+        if image and type(customImage) == "string" then image.Image = customImage; image.Visible = true end
+        vignette = screen.Resources.DeathVignette:Clone()
+        vignette.ResetOnSpawn = false
+        vignette.Parent = player.PlayerGui
+        local map = workspace:FindFirstChild("Map")
+        local ingame = map and map:FindFirstChild("Ingame")
+        if ingame then
+            for _, sound in ingame:GetDescendants() do
+                if sound:IsA("Sound") and not sound.SoundGroup and sound.Volume > 0 then ambientMuted[sound] = sound.Volume; sound.Volume = 0 end
+            end
+        end
+        local sound = Sounds:PlayTheme("deathLobby", {Volume = .7, Priority = 1.2, Looped = true, SoundGroup = Bypass})
         if sound then
             music = sound
             sound:SetAttribute("DeloadOnDeath", true)
             sound:SetAttribute("FBDeathTheme", true)
         end
-    end)
-    for _, descendant in SoundService:GetDescendants() do
-        if descendant:IsA("SoundGroup") and descendant.Name ~= "Bypass" then
-            local effect = screen.Resources.SoundGroupMuter:Clone()
-            effect.Parent = descendant
-            table.insert(muted, effect)
+        for _, descendant in SoundService:GetDescendants() do
+            if descendant:IsA("SoundGroup") and descendant.Name ~= "Bypass" then
+                local effect = screen.Resources.SoundGroupMuter:Clone()
+                effect.Parent = descendant
+                table.insert(muted, effect)
+            end
         end
-    end
+        if pendingFirst[character] or player:GetAttribute("DeathChoice") == true then self:First(character) else Choice.ReleaseHud() end
+    end)
     if pendingFirst[character] or player:GetAttribute("DeathChoice") == true then self:First(character) end
 end
 
@@ -373,7 +425,7 @@ function Flow:Watch(character)
         local role = character and character.Parent and character.Parent.Name
         if character and firstStarted and (player:GetAttribute("DeathChoice") == true or choice) and role ~= "Survivors" and role ~= "Killers" and not character:HasTag("Ghost") then
         else
-            self:Stop()
+            self:Finish()
         end
     end
     if not character then return end
@@ -394,7 +446,7 @@ function Flow.Start()
         Flow:OnDeath(character)
         if activeCharacter == character then Flow:First(character) end
     end)
-    Network:SetConnection("FBDeathChoiceResult", "REMOTE_EVENT", function() Flow:Stop() end)
+    Network:SetConnection("FBDeathChoiceResult", "REMOTE_EVENT", function() Flow:Finish() end)
     player:GetAttributeChangedSignal("DeathChoice"):Connect(function()
         if player:GetAttribute("DeathChoice") == true and activeCharacter then Flow:First(activeCharacter) end
     end)
@@ -416,27 +468,29 @@ return Flow
 
 end)()
 Flow.Start();Flow.Start()
-player.Character.Humanoid.Health=0;player.Character.Humanoid.Died:Fire();advance(0)
-assert(pg:FindFirstChild("DeathUI")and starts==0)
-player:LoadCharacterAsync();assert(not pg:FindFirstChild("DeathUI"))
+assert(soundService:FindFirstChild("Bypass"):IsA("SoundGroup"))
+player.Character.Humanoid.Health=0;player.Character.Humanoid.Died:Fire();advance(.3)
+assert(pg:FindFirstChild("DeathUI")and pg.DeathUI.DisplayOrder==12 and starts==0)
+player:LoadCharacterAsync();advance(.4);assert(not pg:FindFirstChild("DeathUI"))
 player.Character.Parent=workspace.Players.Survivors
 local dead=player.Character
-dead.Humanoid.Health=0;dead.Humanoid.Died:Fire();advance(0)
+dead.Humanoid.Health=0;dead.Humanoid.Died:Fire();advance(.3)
 assert(pg:FindFirstChild("DeathUI")and starts==0)
 assert(soundService:FindFirstChild("deathLobby"):GetAttribute("DeloadOnDeath"))
 player:SetAttribute("DeathChoice",true);callbacks.FBFirstDeath(dead)
 advance(2.6);assert(starts==1)
 player:LoadCharacterAsync();assert(stops==0 and pg:FindFirstChild("DeathUI"))
-advance(1.1);assert(shows==1);advance(0)
+advance(1.1);assert(shows==1);advance(.4)
 callbacks.FBDeathChoiceResult("Lobby");player:SetAttribute("DeathChoice",nil)
 assert(stops==1 and not pg:FindFirstChild("DeathUI"))
-player.Character.Parent=workspace.Players.Killers;player.Character.Humanoid.Health=0;player.Character.Humanoid.Died:Fire();advance(0)
+player.Character.Parent=workspace.Players.Killers;player.Character.Humanoid.Health=0;player.Character.Humanoid.Died:Fire();advance(.3)
 assert(pg:FindFirstChild("DeathUI"));advance(5);assert(starts==1)
-player:LoadCharacterAsync();assert(not pg:FindFirstChild("DeathUI"))
+player:LoadCharacterAsync();advance(.4);assert(not pg:FindFirstChild("DeathUI"))
 toggle.Value=false;toggle.Changed:Fire()
 player.Character.Parent=workspace.Players.Survivors;player.Character.Humanoid.Health=0;player.Character.Humanoid.Died:Fire()
 assert(not pg:FindFirstChild("DeathUI"))
 player:LoadCharacterAsync();toggle.Value=true
 player.Character.Parent=workspace.Players.Survivors;player.Character.Humanoid.Died:Fire()
+advance(.3)
 assert(pg:FindFirstChild("DeathUI"));toggle.Value=false;toggle.Changed:Fire();assert(not pg:FindFirstChild("DeathUI"))
 print("PASS client death flow: black screen on each role death, first choice survives lobby respawn, one scene, later-death cleanup, disabled/live setting and audio retention")

@@ -1137,7 +1137,7 @@ end
 
 return Hitboxes
 ]==========]
- local bundle=put("ServerStorage/GhostDeathTitlePort")
+local bundle=put("ServerStorage/GhostDeathTitlePortV2")
  for _,name in {"Ghosts","GhostPolicy","GhostSupport","DeathFlow","DeathLifecycle","DeathScreen","TitleScreen","SettingsCatalog","Loading"}do
   local object=child(bundle,name,"ModuleScript");object.Source="return {Name='"..name.."'}"
  end
@@ -1149,8 +1149,8 @@ local function require()return {Apply=function(settings)local value=child(settin
 local function install()
 assert(not game:GetService("RunService"):IsRunning(), "Stop Play mode first.")
 local storage = game:GetService("ServerStorage")
-local bundle = storage:FindFirstChild("GhostDeathTitlePort") or workspace:FindFirstChild("GhostDeathTitlePort")
-assert(bundle, "Import GhostDeathTitlePort.rbxmx into ServerStorage first.")
+local bundle = storage:FindFirstChild("GhostDeathTitlePortV2") or workspace:FindFirstChild("GhostDeathTitlePortV2")
+assert(bundle, "Import GhostDeathTitlePortV2.rbxmx into ServerStorage first.")
 local function find(path)
     local object = game
     for name in path:gmatch("[^/]+") do object = object:FindFirstChild(name); assert(object, "Missing " .. path .. ". Nothing changed.") end
@@ -1180,7 +1180,7 @@ for _, entry in replacements do
     assert(imported and imported:IsA("ModuleScript"), "Incomplete bundle: " .. entry.name)
     entry.old = entry.destination:FindFirstChild(entry.name)
     assert(not entry.old or entry.old:IsA("ModuleScript") or entry.name == "DeathScreen" and entry.old:IsA("Folder"), "Unsupported " .. entry.name .. " type. Nothing changed.")
-    complete = complete and entry.old ~= nil and entry.old:IsA("ModuleScript") and entry.old.Source == imported.Source and entry.old:GetAttribute("FBDeathTitleVersion") == 1
+    complete = complete and entry.old ~= nil and entry.old:IsA("ModuleScript") and entry.old.Source == imported.Source and entry.old:GetAttribute("FBDeathTitleVersion") == 2
 end
 assert(bundle:FindFirstChild("SettingsCatalog") and bundle:FindFirstChild("Loading"), "Incomplete bundle")
 if complete and loading.Source == bundle.Loading.Source and catalog.Source == bundle.SettingsCatalog.Source then print("Ghost/death/title port already installed."); return end
@@ -1204,7 +1204,7 @@ local newSettings = oldSettings:Clone()
 require(bundle.SettingsCatalog).Apply(newSettings)
 for _, entry in replacements do
     entry.new = bundle[entry.name]:Clone()
-    entry.new:SetAttribute("FBDeathTitleVersion", 1)
+    entry.new:SetAttribute("FBDeathTitleVersion", 2)
     entry.new:SetAttribute("NoInitializing", entry.name == "GhostPolicy")
 end
 local writes = {
@@ -1291,6 +1291,14 @@ assert(hitboxes.Source:find('not victimHumanoid.Parent:HasTag("Ghost")',1,true))
 local count=#game.ServerStorage:GetChildren();install();assert(#game.ServerStorage:GetChildren()==count)
 restore();assert(not game.ReplicatedStorage.Systems.Character.QualityOfLife:FindFirstChild("DeathScreen"))
 assert(loading.Source==oldLoading and catalog.Source==oldCatalog and hitboxes.Source==oldHitboxes and template.Settings==oldSettings)
+template,catalog,loading,hitboxes,bundle=setup()
+local previous={}
+for name,path in {Ghosts="ReplicatedStorage/Systems/Player/Game/Ghosts",GhostPolicy="ReplicatedStorage/Modules/GhostPolicy",GhostSupport="ServerScriptService/Server/Systems/Core/GhostSupport",DeathFlow="ReplicatedStorage/Systems/Player/Game/DeathFlow",DeathLifecycle="ServerScriptService/Server/Systems/Core/DeathLifecycle",DeathScreen="ReplicatedStorage/Systems/Character/QualityOfLife/DeathScreen",TitleScreen="ReplicatedFirst/Loading/TitleScreen"}do
+ local old=put(path,"ModuleScript");old.Source="old version 1 "..name;old:SetAttribute("FBDeathTitleVersion",1);previous[name]=old
+end
+loading.Source=bundle.Loading.Source;catalog.Source=bundle.SettingsCatalog.Source
+install();assert(game.ReplicatedStorage.Systems.Player.Game.Ghosts:GetAttribute("FBDeathTitleVersion")==2)
+restore();assert(game.ReplicatedStorage.Systems.Player.Game.Ghosts==previous.Ghosts)
 for at=1,3 do
  local template,catalog,loading,hitboxes=setup();local old=template.Settings;local original=hitboxes.Source;local loadSource=loading.Source
  failAt=writes+at;assert(not pcall(install));assert(template.Settings==old and hitboxes.Source==original and loading.Source==loadSource)

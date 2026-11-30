@@ -8,6 +8,14 @@ local TextService = game:GetService("TextService");
 local UserInputService = game:GetService("UserInputService");
 local GuiService = game:GetService("GuiService");
 local SoundService = game:GetService("SoundService");
+local Bypass = SoundService:FindFirstChild("Bypass")
+if not Bypass then
+    Bypass = Instance.new("SoundGroup")
+    Bypass.Name = "Bypass"
+    Bypass.Parent = SoundService
+end
+assert(Bypass:IsA("SoundGroup"), "Bypass must be a SoundGroup")
+
 local Network = require(ReplicatedStorage.Modules.Network);
 local DataHandler = require(ReplicatedStorage.Modules.DataHandler);
 local Sounds = require(ReplicatedStorage.Modules.Sounds);
@@ -688,7 +696,7 @@ local function playMusic(p87: userdata?)
             return Sounds:PlayTheme("deathLobby", {
                 Priority = 1.2,
                 Looped = true,
-                SoundGroup = SoundService.Bypass,
+                SoundGroup = Bypass,
                 Volume = script_Config.DeathMusicVolume
             });
         end);
@@ -1444,7 +1452,7 @@ function u9.Start(u162: userdata, u163: userdata?)
 
         u175 = true;
         Sounds:Play(script_Config.PickSound, {
-            SoundGroup = SoundService.Bypass
+            SoundGroup = Bypass
         });
 
         for _, v in u1 do
@@ -1563,7 +1571,7 @@ function u9.Start(u162: userdata, u163: userdata?)
 
                         if p196 then
                             Sounds:Play(script_Config.HoverSound, {
-                                SoundGroup = SoundService.Bypass
+                                SoundGroup = Bypass
                             });
                         end;
                     end;

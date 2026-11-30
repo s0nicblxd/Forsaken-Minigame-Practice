@@ -1,7 +1,7 @@
 assert(not game:GetService("RunService"):IsRunning(), "Stop Play mode first.")
 local storage = game:GetService("ServerStorage")
-local bundle = storage:FindFirstChild("GhostDeathTitlePort") or workspace:FindFirstChild("GhostDeathTitlePort")
-assert(bundle, "Import GhostDeathTitlePort.rbxmx into ServerStorage first.")
+local bundle = storage:FindFirstChild("GhostDeathTitlePortV2") or workspace:FindFirstChild("GhostDeathTitlePortV2")
+assert(bundle, "Import GhostDeathTitlePortV2.rbxmx into ServerStorage first.")
 local function find(path)
     local object = game
     for name in path:gmatch("[^/]+") do object = object:FindFirstChild(name); assert(object, "Missing " .. path .. ". Nothing changed.") end
@@ -31,7 +31,7 @@ for _, entry in replacements do
     assert(imported and imported:IsA("ModuleScript"), "Incomplete bundle: " .. entry.name)
     entry.old = entry.destination:FindFirstChild(entry.name)
     assert(not entry.old or entry.old:IsA("ModuleScript") or entry.name == "DeathScreen" and entry.old:IsA("Folder"), "Unsupported " .. entry.name .. " type. Nothing changed.")
-    complete = complete and entry.old ~= nil and entry.old:IsA("ModuleScript") and entry.old.Source == imported.Source and entry.old:GetAttribute("FBDeathTitleVersion") == 1
+    complete = complete and entry.old ~= nil and entry.old:IsA("ModuleScript") and entry.old.Source == imported.Source and entry.old:GetAttribute("FBDeathTitleVersion") == 2
 end
 assert(bundle:FindFirstChild("SettingsCatalog") and bundle:FindFirstChild("Loading"), "Incomplete bundle")
 if complete and loading.Source == bundle.Loading.Source and catalog.Source == bundle.SettingsCatalog.Source then print("Ghost/death/title port already installed."); return end
@@ -55,7 +55,7 @@ local newSettings = oldSettings:Clone()
 require(bundle.SettingsCatalog).Apply(newSettings)
 for _, entry in replacements do
     entry.new = bundle[entry.name]:Clone()
-    entry.new:SetAttribute("FBDeathTitleVersion", 1)
+    entry.new:SetAttribute("FBDeathTitleVersion", 2)
     entry.new:SetAttribute("NoInitializing", entry.name == "GhostPolicy")
 end
 local writes = {

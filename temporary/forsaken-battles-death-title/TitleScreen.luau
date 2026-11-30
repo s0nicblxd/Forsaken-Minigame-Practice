@@ -1,126 +1,353 @@
-if not game:GetService("RunService"):IsClient() then return {} end
-local Players = game:GetService("Players")
-local RunService = game:GetService("RunService")
-local UserInputService = game:GetService("UserInputService")
-local TweenService = game:GetService("TweenService")
-local DataHandler = require(game.ReplicatedStorage.Modules.DataHandler)
-local Title = {IsFinished = false}
-local cleanup
 
-local function skip()
-    local settings = DataHandler:ReadPath("Settings")
-    local option = settings and settings:FindFirstChild("SkipTitle", true)
-    return option and option:IsA("BoolValue") and option.Value == true
-end
 
-function Title:Stop()
-    if cleanup then local finish = cleanup; cleanup = nil; finish() end
-    self.IsFinished = true
-end
-
-function Title:Init()
-    if self.started then return end
-    self.started = true
-    if skip() then self.IsFinished = true; return end
-    local player = Players.LocalPlayer
-    local character = player.Character
-    if character and character.Parent and (character.Parent.Name == "Survivors" or character.Parent.Name == "Killers" or character:HasTag("Ghost")) then self.IsFinished = true; return end
+local u1 = {
+    IsFinished = false
+};
+local TweenService = game:GetService("TweenService");
+local RunService = game:GetService("RunService");
+local UserInputService = game:GetService("UserInputService");
+local LocalPlayer = game.Players.LocalPlayer;
+local orbitCenter, orbitHeight, orbitRadius
+local function orbitFrame(elapsed)
+    if not orbitCenter then
     local mapRoot = workspace:FindFirstChild("Map")
     local ingame = mapRoot and mapRoot:FindFirstChild("Ingame")
     local map = ingame and ingame:FindFirstChild("Map")
-    if not map or not map:IsA("Model") then warn("[Title screen] Arena model missing; continuing to lobby."); self.IsFinished = true; return end
+    assert(map and map:IsA("Model"), "Title orbit requires Workspace.Map.Ingame.Map")
     local bounds, size = map:GetBoundingBox()
     local focus = map:FindFirstChild("FBTitleFocus", true)
     local center = focus and focus:IsA("BasePart") and focus.Position or bounds.Position
-    local radius = math.clamp(math.max(size.X, size.Z) * .45, 30, 180)
-    local height = math.clamp(size.Y * .25 + 12, 18, 60)
-    local camera = workspace.CurrentCamera
-    if not camera then self.IsFinished = true; return end
-    local savedCamera = {Type = camera.CameraType, Subject = camera.CameraSubject, Fov = camera.FieldOfView}
-    local savedMouse = {Behavior = UserInputService.MouseBehavior, Icon = UserInputService.MouseIconEnabled}
-    local gui = script.TitleUI:Clone()
-    gui.ResetOnSpawn = false
-    gui.DisplayOrder = 2000
-    gui.Enabled = true
-    gui.Parent = player:WaitForChild("PlayerGui")
-    local frame = gui.TitleScreen
-    local image = frame.Title
-    local prompt = frame.PressToContinue
-    local clickable = Instance.new("TextButton")
-    clickable.Name = "Continue"
-    clickable.Text = ""
-    clickable.BackgroundTransparency = 1
-    clickable.Size = UDim2.fromScale(1, 1)
-    clickable.ZIndex = 50
-    clickable.Parent = frame
-    prompt.Visible = true
-    image.Visible = true
-    prompt.TextTransparency = 1
-    image.ImageTransparency = 1
-    local hidden = {}
-    local links = {}
-    local controls
-    local controlsWereEnabled
-    local ok, result = pcall(function() return require(player.PlayerScripts:WaitForChild("PlayerModule", 2)):GetControls() end)
-    if ok then controls = result; controlsWereEnabled = controls.controlsEnabled ~= false; controls:Disable() end
-    for _, name in {"MainUI", "TemporaryUI"} do
-        local object = player.PlayerGui:FindFirstChild(name)
-        if object and object:IsA("ScreenGui") then hidden[object] = object.Enabled; object.Enabled = false end
+    local elevation = math.max(210, math.max(size.X, size.Z) * .3 + 10)
+    local height = bounds.Position.Y + size.Y * .5 + elevation
+    local radius = math.max(100, math.max(size.X, size.Z) * .55)
+    orbitCenter, orbitHeight, orbitRadius = center, height, radius
     end
-    player:SetAttribute("FBTitleActive", true)
-    local started = os.clock()
-    local finished = false
-    cleanup = function()
-        if finished then return end
-        finished = true
-        RunService:UnbindFromRenderStep("FBTitleOrbit")
-        for _, connection in links do connection:Disconnect() end
-        for object, wasEnabled in hidden do if object.Parent then object.Enabled = wasEnabled end end
-        player:SetAttribute("FBTitleActive", nil)
-        if controls and controlsWereEnabled then controls:Enable() end
-        UserInputService.MouseBehavior = savedMouse.Behavior
-        UserInputService.MouseIconEnabled = savedMouse.Icon
-        local currentCamera = workspace.CurrentCamera
-        if currentCamera then
-            currentCamera.CameraType = savedCamera.Type
-            currentCamera.FieldOfView = savedCamera.Fov
-            local current = player.Character
-            currentCamera.CameraSubject = current and current:FindFirstChildOfClass("Humanoid") or savedCamera.Subject
-        end
-        gui:Destroy()
-    end
-    local function finish()
-        if os.clock() - started < .5 then return end
-        Title:Stop()
-    end
-    table.insert(links, clickable.Activated:Connect(finish))
-    table.insert(links, player.CharacterAdded:Connect(function() Title:Stop() end))
-    table.insert(links, UserInputService.InputBegan:Connect(function(input, processed)
-        if processed or UserInputService:GetFocusedTextBox() then return end
-        if input.UserInputType == Enum.UserInputType.Keyboard or input.UserInputType == Enum.UserInputType.MouseButton1
-            or input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.Gamepad1 then finish() end
-    end))
-    local params = RaycastParams.new()
-    params.FilterType = Enum.RaycastFilterType.Exclude
-    params.FilterDescendantsInstances = {workspace:FindFirstChild("Players") or map, camera}
-    params.RespectCanCollide = true
-    RunService:BindToRenderStep("FBTitleOrbit", Enum.RenderPriority.Camera.Value + 10, function()
-        local current = workspace.CurrentCamera
-        if not current or finished then return end
-        local angle = (os.clock() - started) * .035
-        local position = center + Vector3.new(math.cos(angle) * radius, height, math.sin(angle) * radius)
-        local ray = workspace:Raycast(center, position - center, params)
-        if ray then position = ray.Position + ray.Normal * 2 end
-        if (position - center).Magnitude < 1 then position = center + Vector3.new(0, 20, 5) end
-        current.CameraType = Enum.CameraType.Scriptable
-        current.CFrame = CFrame.lookAt(position, center)
-        current.FieldOfView = 70
-        UserInputService.MouseBehavior = Enum.MouseBehavior.Default
-        UserInputService.MouseIconEnabled = true
-    end)
-    TweenService:Create(image, TweenInfo.new(1.2), {ImageTransparency = 0}):Play()
-    TweenService:Create(prompt, TweenInfo.new(1.2), {TextTransparency = 0}):Play()
-    while not self.IsFinished do RunService.Heartbeat:Wait() end
+    local angle = elapsed * .035
+    local position = Vector3.new(orbitCenter.X + math.cos(angle) * orbitRadius, orbitHeight, orbitCenter.Z + math.sin(angle) * orbitRadius)
+    return CFrame.lookAt(position, orbitCenter)
+end
+u1.GetOrbitFrame = orbitFrame
+local CFrame2
+local function lerp(a,b,t) return a+(b-a)*t end
+local restore
+function u1.Stop(_, preserveOutro)
+    u1.IsFinished = true
+    if restore then local finish=restore;restore=nil;finish(preserveOutro) end
 end
 
-return Title
+local Util = require(game.ReplicatedStorage.Modules.Util);
+
+function u1.Init(p2)
+
+    if u1.Started then return end
+    u1.Started = true
+    if Util:GetSettingValue("SkipTitle") then u1.IsFinished=true;return end
+    local character = LocalPlayer.Character
+    local role = character and character.Parent and character.Parent.Name
+    if character and (character:HasTag("Ghost") or role=="Survivors" or role=="Killers") then u1.IsFinished=true;return end
+    CFrame2 = orbitFrame(0)
+    local camera = workspace.CurrentCamera
+    local savedCamera = {Type=camera.CameraType,Fov=camera.FieldOfView,Subject=camera.CameraSubject}
+    local savedMouse = {Behavior=UserInputService.MouseBehavior,Icon=UserInputService.MouseIconEnabled}
+    local savedUI = {}
+    local links = {}
+    local controls
+    local wasEnabled
+    local ok,result = pcall(function()return require(LocalPlayer.PlayerScripts:WaitForChild("PlayerModule",2)):GetControls()end)
+    if ok then controls=result;wasEnabled=controls.controlsEnabled~=false;controls:Disable()end
+    LocalPlayer:SetAttribute("FBTitleActive",true)
+    local SettingValue = Util:GetSettingValue("EpilepsyMode");
+    game.Players.LocalPlayer:GetMouse();
+    local u3 = script.TitleUI:Clone();
+    u3.Parent = LocalPlayer:WaitForChild("PlayerGui");
+    u3.ResetOnSpawn=false
+    local muters={}
+    restore=function(preserveOutro)
+        for _,name in {"TitleNoise","MoveCameraTitle","MoveTitleImage"}do RunService:UnbindFromRenderStep(name)end
+        for _,link in links do link:Disconnect()end
+        for _,effect in muters do effect:Destroy()end
+        for gui,enabled in savedUI do if gui.Parent then gui.Enabled=enabled end end
+        if controls and wasEnabled then controls:Enable()end
+        UserInputService.MouseBehavior=savedMouse.Behavior
+        UserInputService.MouseIconEnabled=savedMouse.Icon
+        LocalPlayer:SetAttribute("FBTitleActive",nil)
+        local current=workspace.CurrentCamera
+        if current then
+            current.CameraType=savedCamera.Type
+            current.FieldOfView=savedCamera.Fov
+            current.CameraSubject=LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")or savedCamera.Subject
+        end
+        if not preserveOutro then u3:Destroy()end
+    end
+    table.insert(links,LocalPlayer.CharacterAdded:Connect(function()u1:Stop()end))
+    for _,name in {"MainUI","TemporaryUI"}do local gui=LocalPlayer.PlayerGui:FindFirstChild(name);if gui then savedUI[gui]=gui.Enabled end end
+    local TitleScreen = u3.TitleScreen;
+    local Title = TitleScreen.Title;
+    local PressToContinue = TitleScreen.PressToContinue;
+    local u4 = { TitleScreen.NoiseRed, TitleScreen.NoiseBlack };
+    local Frame = Instance.new("Frame");
+    Frame.Size = UDim2.new(2, 0, 2, 0);
+    Frame.Position = UDim2.new(0.5, 0, 0.5, 0);
+    Frame.AnchorPoint = Vector2.new(0.5, 0.5);
+    Frame.BackgroundColor3 = Color3.new(0, 0, 0);
+    Frame.ZIndex = 2;
+    Frame.Parent = TitleScreen;
+
+    local function getMouseCoords()
+
+        local ViewportSize = workspace.CurrentCamera.ViewportSize;
+        local MouseLocation = UserInputService:GetMouseLocation();
+
+        return MouseLocation.X / ViewportSize.X, MouseLocation.Y / ViewportSize.Y;
+    end;
+
+    local function enableNoise()
+
+        local Random_new_ret = Random.new();
+        local u5 = 0;
+        RunService:BindToRenderStep("TitleNoise", 1, function()
+
+            if (SettingValue and 0.5 or 0.008333333333333333) < os.clock() - u5 then
+                for _, v in u4 do
+                    v.Position = UDim2.fromScale(Random_new_ret:NextNumber(-0.5, 0.5), Random_new_ret:NextNumber(-0.5, 0.5));
+                end;
+
+                u5 = os.clock();
+            end;
+        end);
+    end;
+
+    local function fadeInTitle()
+
+        local Position = Title.Position;
+        PressToContinue.TextTransparency = 1;
+        PressToContinue.Visible = true;
+        Title.ImageTransparency = 1;
+        Title.Visible = true;
+        TweenService:Create(Title, TweenInfo.new(2, Enum.EasingStyle.Cubic, Enum.EasingDirection.Out), {
+            ImageTransparency = 0
+        }):Play();
+        TweenService:Create(PressToContinue, TweenInfo.new(2, Enum.EasingStyle.Cubic, Enum.EasingDirection.Out), {
+            TextTransparency = 0
+        }):Play();
+        TweenService:Create(PressToContinue.UIStroke, TweenInfo.new(2, Enum.EasingStyle.Cubic, Enum.EasingDirection.Out), {
+            Transparency = 0.625
+        }):Play();
+        local Random_new_ret = Random.new();
+        local os_clock_ret = os.clock();
+        local u6 = Random_new_ret:NextNumber(2.8, 6.6);
+        local u7 = Random_new_ret:NextNumber(2.8, 6.6);
+        local ViewportSize = workspace.CurrentCamera.ViewportSize;
+        local MouseLocation = UserInputService:GetMouseLocation();
+        local u8 = MouseLocation.X / ViewportSize.X;
+        local u9 = MouseLocation.Y / ViewportSize.Y;
+        RunService:BindToRenderStep("MoveTitleImage", 1, function(p10)
+
+            local v11 = (os.clock() - os_clock_ret) / 1.5;
+            local v12 = 1 - TweenService:GetValue(math.clamp(v11, 0, 1), Enum.EasingStyle.Quad, Enum.EasingDirection.Out);
+            local v13 = Position.Y.Scale + v12 * 0.1;
+            local ViewportSize2 = workspace.CurrentCamera.ViewportSize;
+            local MouseLocation2 = UserInputService:GetMouseLocation();
+            local v14 = MouseLocation2.Y / ViewportSize2.Y;
+            local v15 = 1 - 0.09999999999999998 ^ p10;
+            local math_lerp_ret = lerp(u8, MouseLocation2.X / ViewportSize2.X, v15);
+            local math_lerp_ret2 = lerp(u9, v14, v15);
+            local v16 = os.clock() / u6;
+            local v17 = math.sin(v16) / 205;
+            local v18 = os.clock() / u7;
+            local v19 = math.cos(v18) / 205;
+            Title.Position = UDim2.new(Position.X.Scale + v17 + math_lerp_ret / 99, Position.X.Offset, v13 + v19 + math_lerp_ret2 / 99, Position.Y.Offset);
+            u8 = math_lerp_ret;
+            u9 = math_lerp_ret2;
+        end);
+    end;
+
+    local function fadeFromBlack()
+
+        local v20 = TweenService:Create(Frame, TweenInfo.new(1, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {
+            BackgroundColor3 = Color3.new(1, 1, 1)
+        });
+        local u21 = TweenService:Create(Frame, TweenInfo.new(1, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
+            BackgroundTransparency = 1
+        });
+
+        if not SettingValue then
+            v20:Play();
+        end;
+
+        task.delay(0.12, function()
+
+            u21:Play();
+        end);
+    end;
+
+    local function bindCamera()
+
+        local u22 = CFrame2;
+        local workspace_CurrentCamera = workspace.CurrentCamera;
+        workspace_CurrentCamera.CameraType = Enum.CameraType.Scriptable;
+        local os_clock_ret = os.clock();
+        local ViewportSize = workspace.CurrentCamera.ViewportSize;
+        local MouseLocation = UserInputService:GetMouseLocation();
+        local u23 = MouseLocation.X / ViewportSize.X;
+        local u24 = MouseLocation.Y / ViewportSize.Y;
+        RunService:BindToRenderStep("MoveCameraTitle", Enum.RenderPriority.Camera.Value + 10, function(p25)
+
+            local v26 = os.clock() - os_clock_ret;
+            u22 = orbitFrame(v26);
+            local v27 = 1 - 0.09999999999999998 ^ p25;
+            local ViewportSize2 = workspace.CurrentCamera.ViewportSize;
+            local MouseLocation2 = UserInputService:GetMouseLocation();
+            local v28 = MouseLocation2.Y / ViewportSize2.Y;
+            local math_lerp_ret = lerp(u23, MouseLocation2.X / ViewportSize2.X, v27);
+            local math_lerp_ret2 = lerp(u24, v28, v27);
+            local v29 = math_lerp_ret / 17;
+            local v30 = TweenService:GetValue(math.clamp(1 - v26 / 4, 0, 1), Enum.EasingStyle.Quad, Enum.EasingDirection.In) * 9;
+            workspace_CurrentCamera.CFrame = u22 * CFrame.Angles(-(math_lerp_ret2 / 17), -v29, v29 / 3) + Vector3.new(0, -v30, 0);
+            u23 = math_lerp_ret;
+            u24 = math_lerp_ret2;
+        end);
+    end;
+
+    local function enterTheThing()
+
+        local workspace_CurrentCamera = workspace.CurrentCamera;
+        local TweenInfo_new_ret = TweenInfo.new(1.2, Enum.EasingStyle.Quad, Enum.EasingDirection.In);
+        local Sound = Instance.new("Sound", Frame);
+        Sound.SoundId = "rbxassetid://8028069841";
+        Sound.Looped = true;
+        Sound:Play();
+        Sound.Volume = 0;
+        game.Debris:AddItem(Sound, 1.2);
+        game.TweenService:Create(Sound, TweenInfo_new_ret, {
+            Volume = SettingValue and 0.1 or 0.2
+        }):Play();
+
+        for _, v in u4 do
+            game.TweenService:Create(v, TweenInfo_new_ret, {
+                ImageTransparency = SettingValue and 0.8 or 0.1
+            }):Play();
+        end;
+
+        task.wait(1.2);
+        if u1.IsFinished then return end;
+        local v31 = muters;
+
+        for _, descendant in game.SoundService:GetDescendants() do
+            if descendant:IsA("SoundGroup") then
+                local v32 = script.SoundGroupMuter:Clone();
+                v32.Parent = descendant;
+                table.insert(v31, v32);
+            end;
+        end;
+
+        Frame.BackgroundTransparency = 0;
+        Frame.BackgroundColor3 = Color3.new(0, 0, 0);
+        RunService:UnbindFromRenderStep("TitleNoise");
+        RunService:UnbindFromRenderStep("MoveCameraTitle");
+        RunService:UnbindFromRenderStep("MoveTitleImage");
+
+        for _, v in u4 do
+            v:Destroy();
+        end;
+
+        Title:Destroy();
+        PressToContinue:Destroy();
+        LocalPlayer.PlayerGui.MainUI.Enabled = true;
+        LocalPlayer.PlayerGui.TemporaryUI.Enabled = true;
+        task.wait(1.9);
+        if u1.IsFinished then return end;
+        task.wait(0.1);
+
+        if not SettingValue then
+            local ColorCorrectionEffect = Instance.new("ColorCorrectionEffect", game.Lighting);
+            ColorCorrectionEffect.TintColor = Color3.new(1, 1, 1);
+            ColorCorrectionEffect.Brightness = 0.5;
+            ColorCorrectionEffect.Contrast = 0.1;
+            ColorCorrectionEffect.Saturation = 0;
+            game.Debris:AddItem(ColorCorrectionEffect, 2);
+            TweenService:Create(ColorCorrectionEffect, TweenInfo.new(2, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+                Brightness = 0,
+                Contrast = 0
+            }):Play();
+            local Sound2 = Instance.new("Sound", LocalPlayer);
+            Sound2.SoundId = "rbxassetid://87154692307900";
+            Sound2.Looped = false;
+            Sound2.Volume = 1;
+            Sound2:Play();
+            Sound2.Ended:Once(function()
+
+                Sound2:Destroy();
+            end);
+        end;
+
+        for _, v in v31 do
+            v:Destroy();
+        end;
+
+        workspace_CurrentCamera.CameraType = Enum.CameraType.Custom;
+        local v33 = SettingValue and 0.75 or 0.35;
+        local TweenInfo_new_ret2 = TweenInfo.new(v33, Enum.EasingStyle.Sine, Enum.EasingDirection.Out);
+
+        if SettingValue then
+            TweenService:Create(Frame, TweenInfo_new_ret2, {
+                BackgroundTransparency = 1
+            }):Play();
+        else
+            Frame.Visible = false;
+
+            for _, v in { 0, 1 } do
+                local Frame2 = Instance.new("Frame");
+                Frame2.BackgroundColor3 = Color3.fromRGB(0, 0, 0);
+                Frame2.AnchorPoint = Vector2.new(0.5, v);
+                Frame2.Position = UDim2.fromScale(0.5, v);
+                Frame2.Size = UDim2.fromScale(1, 0.5);
+                Frame2.Parent = u3;
+                TweenService:Create(Frame2, TweenInfo_new_ret2, {
+                    Size = UDim2.fromScale(1, 0)
+                }):Play();
+            end;
+        end;
+
+        game.Debris:AddItem(u3, v33);
+        u1.IsFinished = true;
+        u1:Stop(true);
+    end;
+
+    LocalPlayer.PlayerGui.MainUI.Enabled = false;
+    LocalPlayer.PlayerGui.TemporaryUI.Enabled = false;
+    local Random_new_ret = Random.new();
+    local u34 = 0;
+    RunService:BindToRenderStep("TitleNoise", 1, function()
+
+        if (SettingValue and 0.5 or 0.008333333333333333) < os.clock() - u34 then
+            for _, v in u4 do
+                v.Position = UDim2.fromScale(Random_new_ret:NextNumber(-0.5, 0.5), Random_new_ret:NextNumber(-0.5, 0.5));
+            end;
+
+            u34 = os.clock();
+        end;
+    end);
+    bindCamera();
+    task.wait(0.5);
+    if u1.IsFinished then return end;
+    fadeFromBlack();
+    task.wait(1.5);
+    if u1.IsFinished then return end;
+    fadeInTitle();
+    task.wait(1);
+    if u1.IsFinished then return end;
+    local u35 = true;
+    local u36 = nil;
+    u36 = UserInputService.InputBegan:Connect(function()
+
+        if u35 then
+            u36:Disconnect();
+            u35 = false;
+            enterTheThing();
+        end;
+    end);
+    table.insert(links,u36);
+end;
+
+return u1;
