@@ -5,7 +5,7 @@ Apply after the Thanksgiving Settings and Profile/HUD packages. This is a first 
 ## Install
 
 1. Stop Play and save your place.
-2. Download and extract `Ghost-Port-Bundle.zip`.
+2. Download and extract `Ghost-Port-Bundle-v2.zip` (the original bundle is also replaced with the corrected model).
 3. Insert `GhostPort.rbxmx` into **ServerStorage**. Keep the imported folder named **GhostPort**.
 4. Paste all of `Apply-Ghosts.command.luau` into Studio's Command Bar and run it once in Edit mode.
 5. Save and start a fresh Play session. While in the lobby, hold **F — Become a Ghost**. As a Ghost, hold **F — Return to Lobby**.
