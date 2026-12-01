@@ -1,3 +1,5 @@
+**Superseded: use [Ghost Emotes V2](../forsaken-battles-ghost-ui-emotes-v2/README.md), prepared against FBMprebalancing.**
+
 # Ghost UI and private emotes
 
 Stop Play, paste `Apply-Ghost-UI-Emotes.command.luau` into Studio's Command Bar, run it, and start a fresh Play session. No model import is needed. Original Sources are saved in `ServerStorage/GhostUIEmoteBackup_*`; the restore script checks for newer edits before reverting.
