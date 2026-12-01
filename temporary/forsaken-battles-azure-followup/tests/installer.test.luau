@@ -264,7 +264,7 @@ local function module(path,source)
  return current
 end
 local targets={}
-targets[ [==========[ReplicatedStorage/Systems/Character/QualityOfLife/DeathScreen]==========] ]=module([==========[ReplicatedStorage/Systems/Character/QualityOfLife/DeathScreen]==========],[==========[if not game:GetService("RunService"):IsClient() then return {} end
+targets[ [==========[ReplicatedStorage/Systems/Player/Game/DeathFlow]==========] ]=module([==========[ReplicatedStorage/Systems/Player/Game/DeathFlow]==========],[==========[if not game:GetService("RunService"):IsClient() then return {} end
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
@@ -12483,6 +12483,20 @@ return t1
 
 ]==========])
 module("ReplicatedStorage/Systems/Character/Game/AzureCameraOffsets", "return {}")
+local wrapper=module("ReplicatedStorage/Systems/Character/QualityOfLife/DeathScreen",[==========[if not game:GetService("RunService"):IsClient() then return {} end
+local Flow = require(game.ReplicatedStorage.Systems.Player.Game.DeathFlow)
+local Screen = {__currentDeathEffectQueue = {}}
+function Screen:SetDeathEffect(name, parameters, duration)
+    self.__currentDeathEffectQueue[name] = {parameters, duration, os.clock()}
+end
+function Screen.Start()
+    Flow:Watch(game.Players.LocalPlayer.Character)
+end
+function Screen.Destroy()
+end
+return Screen
+]==========])
+local originalWrapper=wrapper.Source
 local function apply()
 local RunService = game:GetService("RunService")
 assert(not RunService:IsRunning(), "Stop Play before applying the Azure fixes.")
@@ -12493,14 +12507,14 @@ local function find(path)
     return value
 end
 local edits = {
-{path=[==========[ReplicatedStorage/Systems/Character/QualityOfLife/DeathScreen]==========],old=[==========[    activeCharacter = character
+{path=[==========[ReplicatedStorage/Systems/Player/Game/DeathFlow]==========],old=[==========[    activeCharacter = character
 ]==========],new=[==========[    activeCharacter = character
     black = screen.Resources.DeathUI:Clone()
     black.ResetOnSpawn = false
     black.Enabled = true
     black.Parent = player.PlayerGui
 ]==========]},
-{path=[==========[ReplicatedStorage/Systems/Character/QualityOfLife/DeathScreen]==========],old=[==========[        black = screen.Resources.DeathUI:Clone()
+{path=[==========[ReplicatedStorage/Systems/Player/Game/DeathFlow]==========],old=[==========[        black = screen.Resources.DeathUI:Clone()
         black.ResetOnSpawn = false
         black.Enabled = true
         black.Parent = player.PlayerGui
@@ -12671,7 +12685,7 @@ for _, edit in edits do
     elseif start then
         assert(not source:find(edit.old, finish + 1, true), "Ambiguous patch: " .. edit.path .. ". Nothing changed.")
         pending[object] = source:sub(1, start - 1) .. edit.new .. source:sub(finish + 1)
-    elseif edit.path == "ReplicatedStorage/Systems/Character/QualityOfLife/DeathScreen" and edit.old:find("        black = screen.Resources.DeathUI:Clone()", 1, true) and source:find("    activeCharacter = character\n    black = screen.Resources.DeathUI:Clone()", 1, true) then
+    elseif edit.path == "ReplicatedStorage/Systems/Player/Game/DeathFlow" and edit.old:find("        black = screen.Resources.DeathUI:Clone()", 1, true) and source:find("    activeCharacter = character\n    black = screen.Resources.DeathUI:Clone()", 1, true) then
     else
         assert(source:find(edit.new, 1, true), "Unrecognized source: " .. edit.path .. ". Nothing changed.")
     end
@@ -12706,7 +12720,7 @@ end
 print("Azure follow-up applied. Original sources saved in ServerStorage/" .. backup.Name .. ". Start a fresh Play session.")
 
 end
-local death = targets["ReplicatedStorage/Systems/Character/QualityOfLife/DeathScreen"]
+local death = targets["ReplicatedStorage/Systems/Player/Game/DeathFlow"]
 death.Source = (death.Source .. "\n-- user edit preserved"):gsub("\n", "\r\n")
 local vine = targets["ReplicatedStorage/Assets/Killers/Azure/Behavior/sv_AzureConstruct/sv_Vine"]
 vine.Source=[==========[                                                                                       
@@ -13056,6 +13070,7 @@ end;
 
 return v4;]==========]
 apply()
+assert(wrapper.Source==originalWrapper,"DeathScreen wrapper must remain untouched")
 assert(death.Source:find("user edit preserved",1,true),"Preserve unrelated DeathScreen edits")
 assert(vine.Source:find("local HitboxHeight",1,true),"Preserve installed vine height fix")
 local first={};for path,object in targets do first[path]=object.Source end

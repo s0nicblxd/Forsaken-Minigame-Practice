@@ -7,14 +7,14 @@ local function find(path)
     return value
 end
 local edits = {
-{path=[==========[ReplicatedStorage/Systems/Character/QualityOfLife/DeathScreen]==========],old=[==========[    activeCharacter = character
+{path=[==========[ReplicatedStorage/Systems/Player/Game/DeathFlow]==========],old=[==========[    activeCharacter = character
 ]==========],new=[==========[    activeCharacter = character
     black = screen.Resources.DeathUI:Clone()
     black.ResetOnSpawn = false
     black.Enabled = true
     black.Parent = player.PlayerGui
 ]==========]},
-{path=[==========[ReplicatedStorage/Systems/Character/QualityOfLife/DeathScreen]==========],old=[==========[        black = screen.Resources.DeathUI:Clone()
+{path=[==========[ReplicatedStorage/Systems/Player/Game/DeathFlow]==========],old=[==========[        black = screen.Resources.DeathUI:Clone()
         black.ResetOnSpawn = false
         black.Enabled = true
         black.Parent = player.PlayerGui
@@ -185,7 +185,7 @@ for _, edit in edits do
     elseif start then
         assert(not source:find(edit.old, finish + 1, true), "Ambiguous patch: " .. edit.path .. ". Nothing changed.")
         pending[object] = source:sub(1, start - 1) .. edit.new .. source:sub(finish + 1)
-    elseif edit.path == "ReplicatedStorage/Systems/Character/QualityOfLife/DeathScreen" and edit.old:find("        black = screen.Resources.DeathUI:Clone()", 1, true) and source:find("    activeCharacter = character\n    black = screen.Resources.DeathUI:Clone()", 1, true) then
+    elseif edit.path == "ReplicatedStorage/Systems/Player/Game/DeathFlow" and edit.old:find("        black = screen.Resources.DeathUI:Clone()", 1, true) and source:find("    activeCharacter = character\n    black = screen.Resources.DeathUI:Clone()", 1, true) then
     else
         assert(source:find(edit.new, 1, true), "Unrecognized source: " .. edit.path .. ". Nothing changed.")
     end
