@@ -12493,442 +12493,18 @@ local function find(path)
     return value
 end
 local edits = {
-{path=[==========[ReplicatedStorage/Systems/Character/QualityOfLife/DeathScreen]==========],old=[==========[if not game:GetService("RunService"):IsClient() then return {} end
-local Players = game:GetService("Players")
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local TweenService = game:GetService("TweenService")
-local RunService = game:GetService("RunService")
-local SoundService = game:GetService("SoundService")
-local Bypass = SoundService:FindFirstChild("Bypass")
-if not Bypass then Bypass = Instance.new("SoundGroup"); Bypass.Name = "Bypass"; Bypass.Parent = SoundService end
-assert(Bypass:IsA("SoundGroup"), "SoundService.Bypass must be a SoundGroup")
-local DataHandler = require(ReplicatedStorage.Modules.DataHandler)
-local Sounds = require(ReplicatedStorage.Modules.Sounds)
-local Network = require(ReplicatedStorage.Modules.Network)
-local screen = ReplicatedStorage.Systems.Character.QualityOfLife.DeathScreen
-local Choice = require(screen.DeathChoice)
-local player = Players.LocalPlayer
-local Flow = {}
-local watched
-local deathConnection
-local generation = 0
-local black
-local choice
-local music
-local vignette
-local muted = {}
-local ambientMuted = {}
-local activeCharacter
-local firstStarted = false
-local handled = setmetatable({}, {__mode = "k"})
-local pendingFirst = setmetatable({}, {__mode = "k"})
-
-local function enabled()
-    local settings = DataHandler:ReadPath("Settings")
-    local value = settings and settings:FindFirstChild("DeathScreenEnabled", true)
-    return not (value and value:IsA("BoolValue") and value.Value == false)
-end
-
-local function removeBlack()
-    if black then black:Destroy(); black = nil end
-    if music then music:Destroy(); music = nil end
-    if vignette then vignette:Destroy(); vignette = nil end
-    for _, effect in muted do effect:Destroy() end
-    table.clear(muted)
-    for sound, volume in ambientMuted do if sound.Parent and sound.Volume == 0 then sound.Volume = volume end end
-    table.clear(ambientMuted)
-end
-
-function Flow:Stop()
-    generation += 1
-    if choice then choice:Stop(); choice = nil end
-    removeBlack()
-    Choice.ReleaseHud()
-    activeCharacter = nil
-    firstStarted = false
-end
-
-local function openEyes()
-    if not black then return end
-    local gui = black
-    black = nil
-    local frame = gui:FindFirstChild("Frame")
-    if frame then frame.Visible = false end
-    for _, edge in {0, 1} do
-        local eyelid = Instance.new("Frame")
-        eyelid.BackgroundColor3 = Color3.new(0, 0, 0)
-        eyelid.AnchorPoint = Vector2.new(.5, edge)
-        eyelid.Position = UDim2.fromScale(.5, edge)
-        eyelid.Size = UDim2.fromScale(1, .5)
-        eyelid.Parent = gui
-        TweenService:Create(eyelid, TweenInfo.new(.35, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {Size = UDim2.fromScale(1, 0)}):Play()
-    end
-    game:GetService("Debris"):AddItem(gui, .35)
-end
-
-function Flow:Finish()
-    if not activeCharacter then self:Stop(); return end
-    openEyes()
-    local character = player.Character
-    local ghost = character and character:HasTag("Ghost")
-    if music then
-        music:SetAttribute("DeloadOnDeath", false)
-        if not ghost then
-            music.TimePosition = 4.84
-            music.SoundGroup = SoundService:FindFirstChild("Soundtrack")
-        end
-        music = nil
-    end
-    self:Stop()
-    local settings = DataHandler:ReadPath("Settings")
-    local epilepsy = settings and settings:FindFirstChild("EpilepsyMode", true)
-    if not (epilepsy and epilepsy.Value == true) then
-        local flash = Instance.new("ColorCorrectionEffect", game:GetService("Lighting"))
-        flash.TintColor = Color3.new(1, 1, 1)
-        flash.Brightness = .5
-        flash.Contrast = .1
-        flash.Saturation = 0
-        game:GetService("Debris"):AddItem(flash, 2)
-        TweenService:Create(flash, TweenInfo.new(2, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {Brightness = 0, Contrast = 0}):Play()
-        Sounds:Play("rbxassetid://87154692307900", {Volume = 1, Looped = false, Parent = player})
-    end
-end
-
-function Flow:First(character)
-    if firstStarted or activeCharacter ~= character or not enabled() then return end
-    firstStarted = true
-    local token = generation
-    task.spawn(function()
-        while generation == token and activeCharacter == character and not black do task.wait() end
-        if generation ~= token or activeCharacter ~= character or player:GetAttribute("DeathChoice") ~= true then return end
-        local ok, result = pcall(Choice.Start, character, music)
-        if not ok then
-            warn("[Death screen] Choice scene failed: " .. tostring(result))
-            Network:FireServerConnection("DeathChoice", "REMOTE_EVENT", "Lobby")
-            Flow:Stop()
-            return
-        end
-        choice = result
-        task.wait(choice.Quick and 0 or Choice.Config.ScreenTime)
-        if generation ~= token or not choice then return end
-        openEyes()
-        choice:ShowScene()
-    end)
-end
-
-function Flow:OnDeath(character)
-    if handled[character] or character:HasTag("Ghost") then return end
-    if character ~= watched and character ~= player.Character then return end
-    handled[character] = true
-    self:Stop()
-    if not enabled() then return end
-    activeCharacter = character
-    if character.Parent and character.Parent.Name == "Survivors" then Choice.FreezeHud() end
-    local token = generation
-    task.spawn(function()
-        task.wait(.25)
-        if token ~= generation or activeCharacter ~= character then return end
-        black = screen.Resources.DeathUI:Clone()
-        black.ResetOnSpawn = false
-        black.Enabled = true
-        black.Parent = player.PlayerGui
-        local image = black.Frame:FindFirstChild("DeathImage")
-        local customImage = player:GetAttribute("DeathImage")
-        if image and type(customImage) == "string" then image.Image = customImage; image.Visible = true end
-        vignette = screen.Resources.DeathVignette:Clone()
-        vignette.ResetOnSpawn = false
-        vignette.Parent = player.PlayerGui
-        local map = workspace:FindFirstChild("Map")
-        local ingame = map and map:FindFirstChild("Ingame")
-        if ingame then
-            for _, sound in ingame:GetDescendants() do
-                if sound:IsA("Sound") and not sound.SoundGroup and sound.Volume > 0 then ambientMuted[sound] = sound.Volume; sound.Volume = 0 end
-            end
-        end
-        local sound = Sounds:PlayTheme("deathLobby", {Volume = .7, Priority = 1.2, Looped = true, SoundGroup = Bypass})
-        if sound then
-            music = sound
-            sound:SetAttribute("DeloadOnDeath", true)
-            sound:SetAttribute("FBDeathTheme", true)
-        end
-        for _, descendant in SoundService:GetDescendants() do
-            if descendant:IsA("SoundGroup") and descendant.Name ~= "Bypass" then
-                local effect = screen.Resources.SoundGroupMuter:Clone()
-                effect.Parent = descendant
-                table.insert(muted, effect)
-            end
-        end
-        if pendingFirst[character] or player:GetAttribute("DeathChoice") == true then self:First(character) else Choice.ReleaseHud() end
-    end)
-    if pendingFirst[character] or player:GetAttribute("DeathChoice") == true then self:First(character) end
-end
-
-function Flow:Watch(character)
-    if character == watched then return end
-    if deathConnection then deathConnection:Disconnect(); deathConnection = nil end
-    watched = character
-    if activeCharacter and character ~= activeCharacter then
-        local role = character and character.Parent and character.Parent.Name
-        if character and firstStarted and (player:GetAttribute("DeathChoice") == true or choice) and role ~= "Survivors" and role ~= "Killers" and not character:HasTag("Ghost") then
-        else
-            self:Finish()
-        end
-    end
-    if not character then return end
-    task.spawn(function()
-        local humanoid = character:WaitForChild("Humanoid", 10)
-        if not humanoid or character ~= watched then return end
-        deathConnection = humanoid.Died:Connect(function() Flow:OnDeath(character) end)
-        if humanoid.Health <= 0 then Flow:OnDeath(character) end
-    end)
-end
-
-function Flow.Start()
-    if Flow.started then return end
-    Flow.started = true
-    Network:SetConnection("FBFirstDeath", "REMOTE_EVENT", function(character)
-        if typeof(character) ~= "Instance" or not character:IsA("Model") then return end
-        pendingFirst[character] = true
-        Flow:OnDeath(character)
-        if activeCharacter == character then Flow:First(character) end
-    end)
-    Network:SetConnection("FBDeathChoiceResult", "REMOTE_EVENT", function() Flow:Finish() end)
-    player:GetAttributeChangedSignal("DeathChoice"):Connect(function()
-        if player:GetAttribute("DeathChoice") == true and activeCharacter then Flow:First(activeCharacter) end
-    end)
-    player.CharacterAdded:Connect(function(character) Flow:Watch(character) end)
-    local settings = DataHandler:ReadPath("Settings")
-    local toggle = settings and settings:FindFirstChild("DeathScreenEnabled", true)
-    if toggle and toggle:IsA("BoolValue") then
-        toggle.Changed:Connect(function()
-            if toggle.Value == false then
-                if player:GetAttribute("DeathChoice") == true then Network:FireServerConnection("DeathChoice", "REMOTE_EVENT", "Lobby") end
-                Flow:Stop()
-            end
-        end)
-    end
-    Flow:Watch(player.Character)
-end
-
-return Flow
-]==========],new=[==========[if not game:GetService("RunService"):IsClient() then return {} end
-local Players = game:GetService("Players")
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local TweenService = game:GetService("TweenService")
-local RunService = game:GetService("RunService")
-local SoundService = game:GetService("SoundService")
-local Bypass = SoundService:FindFirstChild("Bypass")
-if not Bypass then Bypass = Instance.new("SoundGroup"); Bypass.Name = "Bypass"; Bypass.Parent = SoundService end
-assert(Bypass:IsA("SoundGroup"), "SoundService.Bypass must be a SoundGroup")
-local DataHandler = require(ReplicatedStorage.Modules.DataHandler)
-local Sounds = require(ReplicatedStorage.Modules.Sounds)
-local Network = require(ReplicatedStorage.Modules.Network)
-local screen = ReplicatedStorage.Systems.Character.QualityOfLife.DeathScreen
-local Choice = require(screen.DeathChoice)
-local player = Players.LocalPlayer
-local Flow = {}
-local watched
-local deathConnection
-local generation = 0
-local black
-local choice
-local music
-local vignette
-local muted = {}
-local ambientMuted = {}
-local activeCharacter
-local firstStarted = false
-local handled = setmetatable({}, {__mode = "k"})
-local pendingFirst = setmetatable({}, {__mode = "k"})
-
-local function enabled()
-    local settings = DataHandler:ReadPath("Settings")
-    local value = settings and settings:FindFirstChild("DeathScreenEnabled", true)
-    return not (value and value:IsA("BoolValue") and value.Value == false)
-end
-
-local function removeBlack()
-    if black then black:Destroy(); black = nil end
-    if music then music:Destroy(); music = nil end
-    if vignette then vignette:Destroy(); vignette = nil end
-    for _, effect in muted do effect:Destroy() end
-    table.clear(muted)
-    for sound, volume in ambientMuted do if sound.Parent and sound.Volume == 0 then sound.Volume = volume end end
-    table.clear(ambientMuted)
-end
-
-function Flow:Stop()
-    generation += 1
-    if choice then choice:Stop(); choice = nil end
-    removeBlack()
-    Choice.ReleaseHud()
-    activeCharacter = nil
-    firstStarted = false
-end
-
-local function openEyes()
-    if not black then return end
-    local gui = black
-    black = nil
-    local frame = gui:FindFirstChild("Frame")
-    if frame then frame.Visible = false end
-    for _, edge in {0, 1} do
-        local eyelid = Instance.new("Frame")
-        eyelid.BackgroundColor3 = Color3.new(0, 0, 0)
-        eyelid.AnchorPoint = Vector2.new(.5, edge)
-        eyelid.Position = UDim2.fromScale(.5, edge)
-        eyelid.Size = UDim2.fromScale(1, .5)
-        eyelid.Parent = gui
-        TweenService:Create(eyelid, TweenInfo.new(.35, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {Size = UDim2.fromScale(1, 0)}):Play()
-    end
-    game:GetService("Debris"):AddItem(gui, .35)
-end
-
-function Flow:Finish()
-    if not activeCharacter then self:Stop(); return end
-    openEyes()
-    local character = player.Character
-    local ghost = character and character:HasTag("Ghost")
-    if music then
-        music:SetAttribute("DeloadOnDeath", false)
-        if not ghost then
-            music.TimePosition = 4.84
-            music.SoundGroup = SoundService:FindFirstChild("Soundtrack")
-        end
-        music = nil
-    end
-    self:Stop()
-    local settings = DataHandler:ReadPath("Settings")
-    local epilepsy = settings and settings:FindFirstChild("EpilepsyMode", true)
-    if not (epilepsy and epilepsy.Value == true) then
-        local flash = Instance.new("ColorCorrectionEffect", game:GetService("Lighting"))
-        flash.TintColor = Color3.new(1, 1, 1)
-        flash.Brightness = .5
-        flash.Contrast = .1
-        flash.Saturation = 0
-        game:GetService("Debris"):AddItem(flash, 2)
-        TweenService:Create(flash, TweenInfo.new(2, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {Brightness = 0, Contrast = 0}):Play()
-        Sounds:Play("rbxassetid://87154692307900", {Volume = 1, Looped = false, Parent = player})
-    end
-end
-
-function Flow:First(character)
-    if firstStarted or activeCharacter ~= character or not enabled() then return end
-    firstStarted = true
-    local token = generation
-    task.spawn(function()
-        while generation == token and activeCharacter == character and not black do task.wait() end
-        if generation ~= token or activeCharacter ~= character or player:GetAttribute("DeathChoice") ~= true then return end
-        local ok, result = pcall(Choice.Start, character, music)
-        if not ok then
-            warn("[Death screen] Choice scene failed: " .. tostring(result))
-            Network:FireServerConnection("DeathChoice", "REMOTE_EVENT", "Lobby")
-            Flow:Stop()
-            return
-        end
-        choice = result
-        task.wait(choice.Quick and 0 or Choice.Config.ScreenTime)
-        if generation ~= token or not choice then return end
-        openEyes()
-        choice:ShowScene()
-    end)
-end
-
-function Flow:OnDeath(character)
-    if handled[character] or character:HasTag("Ghost") then return end
-    if character ~= watched and character ~= player.Character then return end
-    handled[character] = true
-    self:Stop()
-    if not enabled() then return end
-    activeCharacter = character
+{path=[==========[ReplicatedStorage/Systems/Character/QualityOfLife/DeathScreen]==========],old=[==========[    activeCharacter = character
+]==========],new=[==========[    activeCharacter = character
     black = screen.Resources.DeathUI:Clone()
     black.ResetOnSpawn = false
     black.Enabled = true
     black.Parent = player.PlayerGui
-    if character.Parent and character.Parent.Name == "Survivors" then Choice.FreezeHud() end
-    local token = generation
-    task.spawn(function()
-        task.wait(.25)
-        if token ~= generation or activeCharacter ~= character then return end
-        local image = black.Frame:FindFirstChild("DeathImage")
-        local customImage = player:GetAttribute("DeathImage")
-        if image and type(customImage) == "string" then image.Image = customImage; image.Visible = true end
-        vignette = screen.Resources.DeathVignette:Clone()
-        vignette.ResetOnSpawn = false
-        vignette.Parent = player.PlayerGui
-        local map = workspace:FindFirstChild("Map")
-        local ingame = map and map:FindFirstChild("Ingame")
-        if ingame then
-            for _, sound in ingame:GetDescendants() do
-                if sound:IsA("Sound") and not sound.SoundGroup and sound.Volume > 0 then ambientMuted[sound] = sound.Volume; sound.Volume = 0 end
-            end
-        end
-        local sound = Sounds:PlayTheme("deathLobby", {Volume = .7, Priority = 1.2, Looped = true, SoundGroup = Bypass})
-        if sound then
-            music = sound
-            sound:SetAttribute("DeloadOnDeath", true)
-            sound:SetAttribute("FBDeathTheme", true)
-        end
-        for _, descendant in SoundService:GetDescendants() do
-            if descendant:IsA("SoundGroup") and descendant.Name ~= "Bypass" then
-                local effect = screen.Resources.SoundGroupMuter:Clone()
-                effect.Parent = descendant
-                table.insert(muted, effect)
-            end
-        end
-        if pendingFirst[character] or player:GetAttribute("DeathChoice") == true then self:First(character) else Choice.ReleaseHud() end
-    end)
-    if pendingFirst[character] or player:GetAttribute("DeathChoice") == true then self:First(character) end
-end
-
-function Flow:Watch(character)
-    if character == watched then return end
-    if deathConnection then deathConnection:Disconnect(); deathConnection = nil end
-    watched = character
-    if activeCharacter and character ~= activeCharacter then
-        local role = character and character.Parent and character.Parent.Name
-        if character and firstStarted and (player:GetAttribute("DeathChoice") == true or choice) and role ~= "Survivors" and role ~= "Killers" and not character:HasTag("Ghost") then
-        else
-            self:Finish()
-        end
-    end
-    if not character then return end
-    task.spawn(function()
-        local humanoid = character:WaitForChild("Humanoid", 10)
-        if not humanoid or character ~= watched then return end
-        deathConnection = humanoid.Died:Connect(function() Flow:OnDeath(character) end)
-        if humanoid.Health <= 0 then Flow:OnDeath(character) end
-    end)
-end
-
-function Flow.Start()
-    if Flow.started then return end
-    Flow.started = true
-    Network:SetConnection("FBFirstDeath", "REMOTE_EVENT", function(character)
-        if typeof(character) ~= "Instance" or not character:IsA("Model") then return end
-        pendingFirst[character] = true
-        Flow:OnDeath(character)
-        if activeCharacter == character then Flow:First(character) end
-    end)
-    Network:SetConnection("FBDeathChoiceResult", "REMOTE_EVENT", function() Flow:Finish() end)
-    player:GetAttributeChangedSignal("DeathChoice"):Connect(function()
-        if player:GetAttribute("DeathChoice") == true and activeCharacter then Flow:First(activeCharacter) end
-    end)
-    player.CharacterAdded:Connect(function(character) Flow:Watch(character) end)
-    local settings = DataHandler:ReadPath("Settings")
-    local toggle = settings and settings:FindFirstChild("DeathScreenEnabled", true)
-    if toggle and toggle:IsA("BoolValue") then
-        toggle.Changed:Connect(function()
-            if toggle.Value == false then
-                if player:GetAttribute("DeathChoice") == true then Network:FireServerConnection("DeathChoice", "REMOTE_EVENT", "Lobby") end
-                Flow:Stop()
-            end
-        end)
-    end
-    Flow:Watch(player.Character)
-end
-
-return Flow
+]==========]},
+{path=[==========[ReplicatedStorage/Systems/Character/QualityOfLife/DeathScreen]==========],old=[==========[        black = screen.Resources.DeathUI:Clone()
+        black.ResetOnSpawn = false
+        black.Enabled = true
+        black.Parent = player.PlayerGui
+]==========],new=[==========[        if not black then return end
 ]==========]},
 {path=[==========[ReplicatedStorage/Assets/Killers/Azure/Behavior]==========],old=[==========[		p154.State.ControllingGolem = p155;]==========],new=[==========[		p154.State.ControllingGolem = p155;
         p154.Rig:SetAttribute("FBAzureGolemActive", true)
@@ -13088,13 +12664,14 @@ local originals = {}
 for _, edit in edits do
     local object = find(edit.path)
     assert(object and object:IsA("ModuleScript"), "Missing " .. edit.path .. ". Nothing changed.")
-    local source = pending[object] or object.Source
+    local source = pending[object] or object.Source:gsub("\r\n", "\n")
     originals[object] = originals[object] or object.Source
     local start, finish = source:find(edit.old, 1, true)
     if source:find(edit.new, 1, true) then
     elseif start then
         assert(not source:find(edit.old, finish + 1, true), "Ambiguous patch: " .. edit.path .. ". Nothing changed.")
         pending[object] = source:sub(1, start - 1) .. edit.new .. source:sub(finish + 1)
+    elseif edit.path == "ReplicatedStorage/Systems/Character/QualityOfLife/DeathScreen" and edit.old:find("        black = screen.Resources.DeathUI:Clone()", 1, true) and source:find("    activeCharacter = character\n    black = screen.Resources.DeathUI:Clone()", 1, true) then
     else
         assert(source:find(edit.new, 1, true), "Unrecognized source: " .. edit.path .. ". Nothing changed.")
     end
@@ -13129,7 +12706,358 @@ end
 print("Azure follow-up applied. Original sources saved in ServerStorage/" .. backup.Name .. ". Start a fresh Play session.")
 
 end
+local death = targets["ReplicatedStorage/Systems/Character/QualityOfLife/DeathScreen"]
+death.Source = (death.Source .. "\n-- user edit preserved"):gsub("\n", "\r\n")
+local vine = targets["ReplicatedStorage/Assets/Killers/Azure/Behavior/sv_AzureConstruct/sv_Vine"]
+vine.Source=[==========[                                                                                       
+
+                                          
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+game:GetService("TweenService");
+game:GetService("Debris");
+local RunService = game:GetService("RunService");
+require(ReplicatedStorage.GlobalTypes);
+require(ReplicatedStorage.Modules.Misc.Signal);
+local Hitboxes = require(ReplicatedStorage.Modules.Hitboxes);
+local Util = require(ReplicatedStorage.Modules.Util);
+require(ReplicatedStorage.Modules.PredictProjectile);
+local Statuses = require(ReplicatedStorage.Modules.Statuses);
+
+local function reconcileDict(p1, p2)            
+    local v3 = table.clone(p2);
+
+    for i, v in pairs(p1) do
+        if v3[i] ~= nil then
+            v3[i] = v;
+        end;
+    end;
+
+    return v3;
+end;
+
+local v4 = {};
+v4.__index = v4;
+
+function v4.Init(u5, u6)            
+                                                                                                           
+    local _ = u6.Radius;
+    local _ = u6.ProjectileSpeed;
+    local u7 = false;
+    local u8 = 0;
+    local u9 = 0;
+    local u10 = 0;
+    os.clock();
+    local u11 = nil;
+    local u12 = nil;
+    local HitboxLength = u6.HitboxLength;
+    local HitboxHeight = if type(u6.HitboxHeight) == "number" and u6.HitboxHeight > 0 then u6.HitboxHeight else 2;
+    local u13 = nil;
+    u5:ToggleQTEEnabled("WindupComplete", true);
+    u5.IsHolding = false;
+    local u14 = nil;
+
+    local function letGo()            
+                                                                                                                           
+        if not u5.AttachedCharacter then
+            return;
+        end;
+
+        if u14 then
+            u14:Disconnect();
+        end;
+
+        u5:ToggleQTEEnabled("IsHolding", true);
+        u5:ToggleQTEEnabled("IsAttacking", true);
+        u5:PlaySound("Escape");
+        u5:FireConnection("OnReleased", u5.AttachedCharacter);
+        u5:FireAllClients("OnReleased", u5.AttachedCharacter);
+        local StatusesOnRelease = u5.Meta.StatusesOnRelease;
+
+        if StatusesOnRelease and Util:IsAlive(u5.AttachedCharacter) then
+            for i, v in pairs(StatusesOnRelease) do
+                Statuses:ApplyStatus(u5.AttachedCharacter, i, v);
+            end;
+        end;
+
+        u5.AttachedCharacter = nil;
+
+        if u11 then
+            u11:Destroy();
+            u11 = nil;
+        end;
+
+        if u12 then
+            u12:Destroy();
+            u12 = nil;
+        end;
+
+        if u13 then
+            pcall(task.cancel, u13);
+            u13 = nil;
+        end;
+
+		u13 = task.delay(u5:GetConfigValueForPowerLevel("EscapeCooldown"), function()            
+                                            
+            u13 = nil;
+
+            if not (u5 and u5.Owner) then
+                return;
+            end;
+
+            u5:FireAllClients("OnReady");
+            u5:PlaySound("Ready");
+        end);
+        u9 = os.clock();
+        u5.IsHolding = false;
+    end;
+
+    u5.AttachedCharacter = nil;
+    u5:AddCallback("OnPowerLevelChanged", function()             
+                                            
+        if u5.PowerLevel < 2 then
+            letGo();
+            u5:ToggleQTEEnabled("IsAttacking", true);
+        end;
+    end, "LetGo");
+    u5:AddCallback("OnQTEFailed", function()             
+                                                             
+        if u13 then
+            pcall(task.cancel, u13);
+            u13 = nil;
+        end;
+
+        u5:PlaySound("Ready");
+        u5:FireAllClients("OnReady");
+        u9 = 0;
+        u8 = 0;
+    end, "AllowAttack");
+    u5:PlaySound("Spawn");
+    local u15 = os.clock();
+    local v28 = RunService.Heartbeat:Connect(function()             
+                                                                                                                                                                                                                                                    
+        if u5.QTEActive then
+            return;
+        end;
+
+        if u7 then
+            return;
+        end;
+
+        if u5.PowerLevel < 2 then
+            return;
+        end;
+
+		local v16 = (os.clock() - u8) > u5:GetConfigValueForPowerLevel("MissAttackCooldown")
+		
+
+		if (os.clock() - u9) > u5:GetConfigValueForPowerLevel("EscapeCooldown") and ((os.clock() - u15) > u6.PlaceWindup and (v16 and (not u5.IsHolding and u5.PowerLevel > 1))) then
+            local u17;
+
+                                                                             
+                                                                                          
+            u17 = u5:GetLoudSurvivorsInRange(u5.Owner and u5.Owner.Character, u6.Radius, true);
+
+            if u17 then
+                u17 = u17[1];
+            end;
+
+            if not u17 or not u17.Parent or not u17.PrimaryPart or not u5.Root or not u5.Root.Parent then
+                return;
+            end;
+
+            u5:IncreaseBloomTimer();
+            u5:ToggleQTEEnabled("IsAttacking", false);
+
+            local function getProjectedCFrame()             
+                                                                                          
+                local v18 = Util:GetActor(u17);
+                local v19;
+
+                if v18 and v18.GetPivot then
+                    v19 = v18:GetPivot();
+                else
+                    v19 = u17.PrimaryPart.CFrame;
+                end;
+
+                local Position = v19.Position;
+
+                if not u17:GetAttribute("Ragdolling") then
+					Position = Position + u17.PrimaryPart.AssemblyLinearVelocity * Vector3.new(1, 0, 1) * u5:GetConfigValueForPowerLevel("Windup");
+                end;
+
+                local v20 = Vector3.new(Position.X, u5.Root.Position.Y, Position.Z) + Vector3.new(0, HitboxHeight / 2, 0);
+
+                return CFrame.lookAt(u5.Root.Position + Vector3.new(0, HitboxHeight / 2, 0), v20) * CFrame.new(0, 0, -HitboxLength / 2);
+            end;
+
+            local u21 = getProjectedCFrame();
+            local u22 = ReplicatedStorage.Assets.Instances.Nothingburger:Clone();
+            u22.Transparency = 0.9;
+            u22.Size = Vector3.new(u6.HitboxWidth, HitboxHeight, HitboxLength);
+            u22.CFrame = u21;
+            u22.Color = Color3.new(0.384314, 0.027451, 1);
+            local SelectionBox = Instance.new("SelectionBox");
+            SelectionBox.LineThickness = 0.05;
+            SelectionBox.Adornee = u22;
+            SelectionBox.Parent = u22;
+            SelectionBox.Color3 = Color3.new(0.4, 0.025, 1);
+            SelectionBox.Transparency = 0.5;
+            u22.Parent = workspace.Map.Ingame;
+            u8 = os.clock();
+            u7 = true;
+            local u23 = nil;
+            u23 = RunService.Heartbeat:Connect(function()             
+                                                                                                   
+                if not (u22 and (u22.Parent and (u17 and (u17.Parent and u17.PrimaryPart)))) then
+                    if u23 then
+                        u23:Disconnect();
+                        u23 = nil;
+                    end;
+
+                    return;
+                end;
+
+                u21 = getProjectedCFrame();
+                u22.CFrame = u21;
+			end);
+			local windup = u5:GetConfigValueForPowerLevel("Windup")
+            u5:ActivationHighlight(u17);
+            u5:FireConnection("OnAttack", u17);
+            u5:FireAllClients("OnAttack", u17, {
+                Part = u22,
+                Highlight = SelectionBox
+			}, windup);
+            u5:PlaySound("PrepareAttack");
+			task.delay(windup, function()             
+                                                                                                                                                                                                                                                     
+                if u23 then
+                    u23:Disconnect();
+                    u23 = nil;
+                end;
+
+                if u17 and (u17.Parent and (u17.PrimaryPart and u17:GetAttribute("Ragdolling"))) then
+                    u21 = getProjectedCFrame();
+                end;
+
+                if u22 then
+                    u22:Destroy();
+                end;
+
+                if not u5 or not u5.Root or not u5.Root.Parent or (not u5.Owner or u5.IsHolding) then
+                    return;
+                end;
+
+                u5:PlaySound("Attack");
+                local u24 = true;
+                Hitboxes:CreateHitbox(u5.Owner, {
+                    Time = 0.1,
+                    Knockback = false,
+                    HitMultiple = false,
+                    BypassChecks = true,
+                    Size = Vector3.new(u6.HitboxWidth, HitboxHeight, HitboxLength),
+                    Damage = u6.Damage,
+                    CFrame = u21,
+                    CastPoint = u5.Root.Position + Vector3.new(0, 0.5, 0),
+                    Connections = {
+                        Hit = function(u25)                        
+                                                                                                                                           
+                            local victimHumanoid = u25 and u25:FindFirstChildOfClass("Humanoid")
+                            if not victimHumanoid or victimHumanoid.Health <= 0 or not u25.PrimaryPart then return end
+                            u5:GiveCharacterAtropa(u25, u6.AtropaOnHit or 1);
+                            local v26 = Util:GetEntityType(u25);
+
+                            if u5.IsHolding or (not v26 or (not Util:IsAlive(u25) or u25:GetAttribute("AzureGrabbed"))) then
+                                return;
+                            end;
+
+                            u24 = false;
+                            u5:ToggleQTEEnabled("IsHolding", false);
+                            u5.AttachedCharacter = u25;
+                            u10 = os.clock();
+                            u5.IsHolding = true;
+                            u12 = Util:CreateSpeedMultiplier(u25, 0.8, "AzureGrabbed", u5:GetConfigValueForPowerLevel("TrapLength"), true);
+                            u11 = Instance.new("BodyPosition");
+                            u11.Position = u5.Root.Position;
+                            u11.MaxForce = Vector3.new(0, 0, 0);
+                            u11.P = 0;
+                            u11.Parent = u25.PrimaryPart;
+                            task.spawn(function()             
+                                                                                                     
+                                while task.wait() and u11 and u11.Parent and u25.PrimaryPart and u5.Root and u5.Root.Parent and Util:IsAlive(u25) do
+                                    local v27 = (u25.PrimaryPart.Position - u5.Root.Position).Magnitude / 2;
+                                    u11.P = v27 * 1250;
+                                    u11.MaxForce = Vector3.new(1, 1, 1) * v27 * 900;
+                                end;
+
+                                letGo();
+                            end);
+                            Util:GiveStackableAttribute(u25, "Airborne", "AzureGrab", u5:GetConfigValueForPowerLevel("TrapLength"));
+                            Util:GiveStackableAttribute(u25, "AzureGrabbed", u5.Owner.Name, u5:GetConfigValueForPowerLevel("TrapLength"));
+                            u5:AddToMaid(u11);
+                            u5:AddToMaid(u12);
+                            u5:PlaySound("Hit", {
+                                Parent = u25.PrimaryPart
+                            });
+                            u5:FireConnection("OnCharacterHit", u25);
+                            u5:FireAllClients("OnCharacterHit", u25);
+                            local Health = victimHumanoid.Health;
+                            u14 = victimHumanoid.HealthChanged:Connect(function()             
+                                                                                             
+                                if victimHumanoid.Health <= Health - u6.DamageToRelease then
+                                    letGo();
+                                end;
+                            end);
+                        end,
+
+                        Ended = function()                          
+                                                                                           
+                            u7 = false;
+
+                            if u24 then
+                                u5:FireConnection("OnMiss");
+                                u5:FireAllClients("OnMiss");
+                                u5:ToggleQTEEnabled("IsAttacking", true);
+
+                                if u13 then
+                                    pcall(task.cancel, u13);
+                                    u13 = nil;
+                                end;
+
+								u13 = task.delay(math.max(0, u5:GetConfigValueForPowerLevel("MissAttackCooldown") - windup - 0.1), function()             
+                                                                    
+                                    u13 = nil;
+
+                                    if not (u5 and u5.Owner) then
+                                        return;
+                                    end;
+
+                                    u5:PlaySound("Ready");
+                                    u5:FireAllClients("OnReady");
+                                end);
+                            end;
+                        end
+                    }
+                });
+            end);
+        end;
+
+        if os.clock() - u10 >= u5:GetConfigValueForPowerLevel("TrapLength") and u5.IsHolding then
+            letGo();
+        end;
+    end);
+    u5:AddCallback("Release", letGo, "EscapeConnection");
+    u5:AddToMaid(v28);
+end;
+
+function v4.OnDestroyed(p29)             
+    p29:PlaySound("Death");
+end;
+
+return v4;]==========]
 apply()
+assert(death.Source:find("user edit preserved",1,true),"Preserve unrelated DeathScreen edits")
+assert(vine.Source:find("local HitboxHeight",1,true),"Preserve installed vine height fix")
 local first={};for path,object in targets do first[path]=object.Source end
 apply();for path,object in targets do assert(object.Source==first[path],"Installer must be idempotent")end
 local object=targets["ReplicatedStorage/Assets/Killers/Azure/Behavior"]

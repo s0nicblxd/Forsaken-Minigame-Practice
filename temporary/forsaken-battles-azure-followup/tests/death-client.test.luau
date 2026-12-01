@@ -386,6 +386,7 @@ function Flow:OnDeath(character)
     task.spawn(function()
         task.wait(.25)
         if token ~= generation or activeCharacter ~= character then return end
+        if not black then return end
         local image = black.Frame:FindFirstChild("DeathImage")
         local customImage = player:GetAttribute("DeathImage")
         if image and type(customImage) == "string" then image.Image = customImage; image.Visible = true end

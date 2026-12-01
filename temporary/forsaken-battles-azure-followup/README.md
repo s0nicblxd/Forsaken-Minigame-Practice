@@ -14,3 +14,5 @@ Vines: these address identifiable failure paths in the supplied source. The repo
 Verification: all supplied Luau files compile. Five executable mocked suites cover immediate black screen and settings, camera composition and respawning, shield transition/restoration, installer preflight/idempotence, and absent vine visual references. Roblox Studio rendering, replication, animation permissions, and a live vine grab still require in-game testing.
 
 The installer validates all anchors before writing and preserves unrelated edits, including uploaded animation IDs. Original sources are stored in `ServerStorage/AzureFollowupBackup_*`. To revert, stop Play and run `Restore-Azure-Followup.command.luau`.
+
+Installer compatibility revision: DeathScreen is patched at two small source anchors instead of comparing/replacing the entire module. Unrelated edits and Windows line endings are supported. The separately installed vine-height repair is preserved. Use this refreshed installer if the original stopped at `Unrecognized source: .../DeathScreen`.
