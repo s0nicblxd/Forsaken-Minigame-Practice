@@ -1,0 +1,757 @@
+{
+  "source": "Thanksgiving UPD / Place_18687417158.rbxlx",
+  "assets": [
+    {
+      "id": "100566845674689",
+      "paths": [
+        "FMPNativeProfileReferences/Profile/PlayerInfo/SideFrame/BodyFrame/BackgroundSelectFrame/ScrollingFrame/OwnedFrame/BackgroundTemplate_Selected/PreviewImage",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/SideFrame/BodyFrame/BackgroundSelectFrame/ScrollingFrame/OwnedFrame/BackgroundTemplate_Selected/PreviewImage"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "100568538834444",
+      "paths": [
+        "FMPNativeProfileReferences/Settings/SettingsScreen/SettingsFrame/BodyFrame/ContentFrame/HeaderFrame/ArrowIcon"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "103340118239549",
+      "paths": [
+        "FMPNativeProfileReferences/Profile/PlayerInfo/BodyFrame/ProfileFrame/PlayerFrame/RolesFrame/ContentCreatorIcon",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/BodyFrame/PlayerFrame/RolesFrame/ContentCreatorIcon"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "105566033421217",
+      "paths": [
+        "FMPNativeProfileReferences/Profile/PlayerInfo/BodyFrame/ProfileFrame/PlayerFrame/RolesFrame/ModeratorIcon",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/BodyFrame/PlayerFrame/RolesFrame/ModeratorIcon"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "106054000186197",
+      "paths": [
+        "FMPNativeProfileReferences/Profile/PlayerInfo/BodyFrame/ProfileFrame/ButtonsFrame/BackgroundButton/Icon",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/BodyFrame/ProfileFrame/ButtonsFrame/BackgroundButton/Icon"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "106892797522991",
+      "paths": [
+        "FMPNativeProfileReferences/Profile/PlayerInfo/BodyFrame/ProfileFrame/PlayerFrame/RolesFrame/CommunityContributorIcon",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/BodyFrame/PlayerFrame/RolesFrame/CommunityContributorIcon"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "106899272288571",
+      "paths": [
+        "FMPNativeProfileReferences/Settings/Rows/Bool/Row/HolderFrame/ControlsFrame/ResetButton/ResetIcon",
+        "FMPNativeProfileReferences/Settings/Rows/Number/Row/HolderFrame/ControlsFrame/ResetButton/ResetIcon",
+        "FMPNativeProfileReferences/Settings/Rows/String/Row/HolderFrame/ControlsFrame/ResetButton/ResetIcon",
+        "FMPNativeProfileReferences/Settings/Rows/Textbox/Row/HolderFrame/ControlsFrame/ResetButton/ResetIcon",
+        "FMPNativeProfileReferences/Settings/Rows/Keybind/Row/HolderFrame/ControlsFrame/ResetButton/ResetIcon",
+        "FMPNativeProfileReferences/Settings/Rows/MobileKeybinds/Row/HolderFrame/ControlsFrame/ResetButton/ResetIcon"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "106982087913013",
+      "paths": [
+        "FMPNativeProfileReferences/Settings/SettingsScreen/SettingsFrame/BodyFrame/ContentFrame/HeaderFrame/Icon"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "107042433828422",
+      "paths": [
+        "FMPNativeProfileReferences/Settings/SettingsScreen/SettingsFrame/BodyFrame/SidebarFrame/ResetAllButton/Outline"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "108091950415463",
+      "paths": [
+        "FMPNativeProfileReferences/Profile/PlayerInfo/SideFrame/BodyFrame/BackgroundSelectFrame/ScrollingFrame/OwnedFrame/BackgroundTemplate/PreviewImage",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/SideFrame/BodyFrame/BackgroundSelectFrame/ScrollingFrame/OwnedFrame/BackgroundTemplate/PreviewImage"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "108517586396334",
+      "paths": [
+        "FMPNativeProfileReferences/Settings/Rows/Textbox/Row/HolderFrame/ControlsFrame/PlayButton/PlayIcon"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "110072732521403",
+      "paths": [
+        "FMPNativeProfileReferences/Settings/SettingsScreen/SettingsFrame/Background/Outline"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "110997522587292",
+      "paths": [
+        "FMPNativeProfileReferences/Profile/PlayerInfo/Background/Texture",
+        "FMPNativeProfileReferences/Profile/PlayerInfo/SideFrame/Background/Texture",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/Background/Texture",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/SideFrame/Background/Texture",
+        "FMPNativeProfileReferences/Settings/SettingsScreen/SettingsFrame/Background/Texture"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "112906106791947",
+      "paths": [
+        "FMPNativeProfileReferences/Profile/PlayerInfo/SideFrame/BodyFrame/ShowcaseSelectFrame/SearchFrame/Outline",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/SideFrame/BodyFrame/ShowcaseSelectFrame/SearchFrame/Outline",
+        "FMPNativeProfileReferences/Settings/SettingsScreen/SettingsFrame/BodyFrame/ContentFrame/SearchFrame/Outline"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "113051677149273",
+      "paths": [
+        "FMPNativeProfileReferences/Profile/PlayerInfo/BodyFrame/ProfileFrame/ButtonsFrame/CloseButton/CloseIcon",
+        "FMPNativeProfileReferences/Profile/PlayerInfo/SideFrame/BodyFrame/HeaderFrame/CloseButton/CloseIcon",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/BodyFrame/ProfileFrame/ButtonsFrame/CloseButton/CloseIcon",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/SideFrame/BodyFrame/HeaderFrame/CloseButton/CloseIcon",
+        "FMPNativeProfileReferences/Settings/SettingsScreen/SettingsFrame/BodyFrame/ContentFrame/CloseButton/CloseIcon"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "113771132310169",
+      "paths": [
+        "FMPNativeProfileReferences/Profile/PlayerInfo/BodyFrame/ProfileFrame/PlayerFrame/RolesFrame/ProgrammerIcon",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/BodyFrame/PlayerFrame/RolesFrame/ProgrammerIcon"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "113925138700340",
+      "paths": [
+        "FMPNativeProfileReferences/Profile/PlayerInfo/BodyFrame/ProfileFrame/Outline",
+        "FMPNativeProfileReferences/Profile/PlayerInfo/BodyFrame/ShowcaseFrame/SlotsFrame/Slot1Frame/Outline",
+        "FMPNativeProfileReferences/Profile/PlayerInfo/BodyFrame/ShowcaseFrame/SlotsFrame/Slot2Frame/Outline",
+        "FMPNativeProfileReferences/Profile/PlayerInfo/BodyFrame/ShowcaseFrame/SlotsFrame/Slot3Frame/Outline",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/BodyFrame/ProfileFrame/Outline",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/BodyFrame/ShowcaseFrame/SlotsFrame/Slot1Frame/Outline",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/BodyFrame/ShowcaseFrame/SlotsFrame/Slot2Frame/Outline",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/BodyFrame/ShowcaseFrame/SlotsFrame/Slot3Frame/Outline",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/BodyFrame/KillerFrame/Outline",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/BodyFrame/SurvivorFrame/Outline",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/SideFrame/BodyFrame/ShowcaseSelectFrame/ScrollingFrame/OptionTemplate_Selected/HolderFrame/Outline",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/SideFrame/BodyFrame/ShowcaseSelectFrame/ScrollingFrame/OptionTemplate/HolderFrame/Outline"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "114182615120533",
+      "paths": [
+        "FMPNativeProfileReferences/Profile/PlayerInfo/BodyFrame/ProfileFrame/PlayerFrame/RolesFrame/DeveloperIcon",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/BodyFrame/PlayerFrame/RolesFrame/DeveloperIcon"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "115260575826787",
+      "paths": [
+        "FMPNativeProfileReferences/Profile/PlayerInfo/BodyFrame/ProfileFrame/PlayerFrame/RolesFrame/VIPIcon",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/BodyFrame/PlayerFrame/RolesFrame/VIPIcon"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "117112004256594",
+      "paths": [
+        "FMPNativeProfileReferences/Settings/Rows/Number/Row/HolderFrame/ControlsFrame/SliderFrame/SliderFill"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "117490631582993",
+      "paths": [
+        "FMPNativeProfileReferences/Settings/Rows/Number/Row/HolderFrame/ControlsFrame/SliderFrame/SliderBackground"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "118160065011799",
+      "paths": [
+        "FMPNativeProfileReferences/Settings/SettingsScreen/SettingsFrame/BodyFrame/ContentFrame/HeaderFrame/BannerImage"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "118326428947968",
+      "paths": [
+        "FMPNativeProfileReferences/Profile/PlayerInfo/BodyFrame/ShowcaseFrame/HeaderFrame/EditShowcaseButton/Icon",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/BodyFrame/ShowcaseFrame/HeaderFrame/EditShowcaseButton/Icon"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "120267660258813",
+      "paths": [
+        "FMPNativeProfileReferences/Profile/PlayerInfo/BodyFrame/ProfileFrame/PlayerFrame/AvatarImage/Outline",
+        "FMPNativeProfileReferences/Profile/PlayerInfo/BodyFrame/ProfileFrame/ButtonsFrame/BackgroundButton/Outline",
+        "FMPNativeProfileReferences/Profile/PlayerInfo/BodyFrame/ShowcaseFrame/HeaderFrame/EditShowcaseButton/Outline",
+        "FMPNativeProfileReferences/Profile/PlayerInfo/BodyFrame/ShowcaseFrame/SlotsFrame/Slot1Frame/IconFrame/Outline",
+        "FMPNativeProfileReferences/Profile/PlayerInfo/BodyFrame/ShowcaseFrame/SlotsFrame/Slot2Frame/IconFrame/Outline",
+        "FMPNativeProfileReferences/Profile/PlayerInfo/BodyFrame/ShowcaseFrame/SlotsFrame/Slot3Frame/IconFrame/Outline",
+        "FMPNativeProfileReferences/Profile/PlayerInfo/SideFrame/BodyFrame/BackgroundSelectFrame/ScrollingFrame/OwnedFrame/BackgroundTemplate_Selected/Outline",
+        "FMPNativeProfileReferences/Profile/PlayerInfo/SideFrame/BodyFrame/BackgroundSelectFrame/ScrollingFrame/OwnedFrame/BackgroundTemplate/Outline",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/BodyFrame/ProfileFrame/ButtonsFrame/BackgroundButton/Outline",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/BodyFrame/ShowcaseFrame/HeaderFrame/EditShowcaseButton/Outline",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/BodyFrame/ShowcaseFrame/SlotsFrame/Slot1Frame/IconFrame/Outline",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/BodyFrame/ShowcaseFrame/SlotsFrame/Slot2Frame/IconFrame/Outline",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/BodyFrame/ShowcaseFrame/SlotsFrame/Slot3Frame/IconFrame/Outline",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/BodyFrame/PlayerFrame/AvatarImage/Outline",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/SideFrame/BodyFrame/BackgroundSelectFrame/ScrollingFrame/OwnedFrame/BackgroundTemplate_Selected/Outline",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/SideFrame/BodyFrame/BackgroundSelectFrame/ScrollingFrame/OwnedFrame/BackgroundTemplate/Outline",
+        "FMPNativeProfileReferences/Settings/Rows/Bool/Row/HolderFrame/ControlsFrame/ToggleButton/Outline",
+        "FMPNativeProfileReferences/Settings/Rows/Bool/Row/HolderFrame/ControlsFrame/ResetButton/Outline",
+        "FMPNativeProfileReferences/Settings/Rows/Number/Row/HolderFrame/ControlsFrame/ResetButton/Outline",
+        "FMPNativeProfileReferences/Settings/Rows/String/Row/HolderFrame/ControlsFrame/ResetButton/Outline",
+        "FMPNativeProfileReferences/Settings/Rows/Textbox/Row/HolderFrame/ControlsFrame/ResetButton/Outline",
+        "FMPNativeProfileReferences/Settings/Rows/Textbox/Row/HolderFrame/ControlsFrame/PlayButton/Outline",
+        "FMPNativeProfileReferences/Settings/Rows/Keybind/Row/HolderFrame/ControlsFrame/ResetButton/Outline",
+        "FMPNativeProfileReferences/Settings/Rows/MobileKeybinds/Row/HolderFrame/ControlsFrame/ResetButton/Outline"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "124314808387129",
+      "paths": [
+        "FMPNativeProfileReferences/Settings/SettingsScreen/SettingsFrame/BodyFrame/ContentFrame/SettingsList/EmptyState/HolderFrame/EmptyIcon"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "124460704866228",
+      "paths": [
+        "FMPNativeProfileReferences/Profile/PlayerInfo/SideFrame/BodyFrame/HeaderFrame/Divider",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/SideFrame/BodyFrame/HeaderFrame/Divider",
+        "FMPNativeProfileReferences/Settings/SettingsScreen/SettingsFrame/BodyFrame/SidebarFrame/Divider"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "125225912214611",
+      "paths": [
+        "FMPNativeProfileReferences/Settings/Templates/Number/Slider/DragBarBackground"
+      ],
+      "status": "included"
+    },
+    {
+      "id": "125716123153992",
+      "paths": [
+        "FMPNativeProfileReferences/Profile/PlayerInfo/BodyFrame/ProfileFrame/PlayerFrame/SplatterImage"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "126208940654345",
+      "paths": [
+        "FMPNativeProfileReferences/Settings/CategoryButton/Background"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "126500706465991",
+      "paths": [
+        "FMPNativeProfileReferences/Profile/PlayerInfo/SideFrame/Outline",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/SideFrame/Outline"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "127753985881290",
+      "paths": [
+        "FMPNativeProfileReferences/Profile/PlayerInfo/BodyFrame/ProfileFrame/ButtonsFrame/KickButton/Outline",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/BodyFrame/ProfileFrame/ButtonsFrame/KickButton/Outline"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "128010061889268",
+      "paths": [
+        "FMPNativeProfileReferences/Settings/Rows/Number/Row/HolderFrame/ControlsFrame/InputFrame/Outline"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "128143869533578",
+      "paths": [
+        "FMPNativeProfileReferences/Settings/SettingsScreen/SettingsFrame/VerticalDivider"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "128668816470295",
+      "paths": [
+        "FMPNativeProfileReferences/Profile/PlayerInfo/BodyFrame/ProfileFrame/KillerFrame/Gradient",
+        "FMPNativeProfileReferences/Profile/PlayerInfo/BodyFrame/ProfileFrame/SurvivorFrame/Gradient",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/BodyFrame/KillerFrame/Gradient",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/BodyFrame/SurvivorFrame/Gradient"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "128945972345634",
+      "paths": [
+        "FMPNativeProfileReferences/Settings/Rows/String/Row/HolderFrame/ControlsFrame/DropdownHolderFrame/DropdownFrame/Outline"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "130893928901265",
+      "paths": [
+        "FMPNativeProfileReferences/Settings/Templates/Number/Slider/DragBar/Dragger"
+      ],
+      "status": "included"
+    },
+    {
+      "id": "130921734250426",
+      "paths": [
+        "FMPNativeProfileReferences/Profile/PlayerInfo/SideFrame/BodyFrame/BackgroundSelectFrame/ScrollingFrame/OwnedFrame/BackgroundTemplate_Selected/UnlockLock/SurvivorWin",
+        "FMPNativeProfileReferences/Profile/PlayerInfo/SideFrame/BodyFrame/BackgroundSelectFrame/ScrollingFrame/OwnedFrame/BackgroundTemplate/UnlockLock/SurvivorWin",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/SideFrame/BodyFrame/BackgroundSelectFrame/ScrollingFrame/OwnedFrame/BackgroundTemplate_Selected/UnlockLock/SurvivorWin",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/SideFrame/BodyFrame/BackgroundSelectFrame/ScrollingFrame/OwnedFrame/BackgroundTemplate/UnlockLock/SurvivorWin"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "132413181315189",
+      "paths": [
+        "FMPNativeProfileReferences/SidebarHandler/Classes/CurrencyDisplay/Preset/Icon"
+      ],
+      "status": "included"
+    },
+    {
+      "id": "133984099844244",
+      "paths": [
+        "FMPNativeProfileReferences/Settings/SettingsScreen/SettingsFrame/BodyFrame/ContentFrame/HeaderFrame/Divider"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "13457209270",
+      "paths": [
+        "FMPNativeProfileReferences/SidebarHandler/Classes/CurrencyDisplay/Preset/Vignette"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "134675935226523",
+      "paths": [
+        "FMPNativeProfileReferences/Settings/Rows/Number/Row/HolderFrame/ControlsFrame/SliderFrame/SliderButton"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "134675993840528",
+      "paths": [
+        "FMPNativeProfileReferences/Settings/SettingsScreen/SettingsFrame/BodyFrame/SidebarFrame/TitleFrame/TitleIcon"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "134794591991897",
+      "paths": [
+        "FMPNativeProfileReferences/Profile/PlayerInfo/Outline",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/Outline",
+        "FMPNativeProfileReferences/Settings/SettingsScreen/SettingsFrame/Outline"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "137673238609723",
+      "paths": [
+        "FMPNativeProfileReferences/Profile/PlayerInfo/BodyFrame/ProfileFrame/ButtonsFrame/CloseButton/Outline",
+        "FMPNativeProfileReferences/Profile/PlayerInfo/SideFrame/BodyFrame/HeaderFrame/CloseButton/Outline",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/BodyFrame/ProfileFrame/ButtonsFrame/CloseButton/Outline",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/SideFrame/BodyFrame/HeaderFrame/CloseButton/Outline",
+        "FMPNativeProfileReferences/Settings/SettingsScreen/SettingsFrame/BodyFrame/ContentFrame/CloseButton/Outline"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "138284027308159",
+      "paths": [
+        "FMPNativeProfileReferences/Settings/Rows/Textbox/Row/HolderFrame/ControlsFrame/InputFrame/Outline"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "140024717669066",
+      "paths": [
+        "FMPNativeProfileReferences/Settings/Rows/String/Row/HolderFrame/ControlsFrame/DropdownHolderFrame/DropdownButton/DropdownIcon"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "18953971849",
+      "paths": [
+        "FMPNativeProfileReferences/Settings/Templates/Bool/Checkbox/CheckboxButton"
+      ],
+      "status": "included"
+    },
+    {
+      "id": "18953976521",
+      "paths": [
+        "FMPNativeProfileReferences/Settings/Templates/Bool/Checkbox/CheckboxButton/Checked"
+      ],
+      "status": "included"
+    },
+    {
+      "id": "18954013854",
+      "paths": [
+        "FMPNativeProfileReferences/Settings/Templates/Textbox/Textbox/TextboxBackground",
+        "FMPNativeProfileReferences/Settings/Templates/String/Dropdown/DropdownFrame",
+        "FMPNativeProfileReferences/Settings/Templates/Keybind/KeybindFrame/KeybindButton",
+        "FMPNativeProfileReferences/Settings/Templates/MobileKeybinds/KeybindFrame/KeybindButton"
+      ],
+      "status": "included"
+    },
+    {
+      "id": "18954016422",
+      "paths": [
+        "FMPNativeProfileReferences/Settings/Templates/String/Dropdown/DropdownFrame/DropdownArrow"
+      ],
+      "status": "included"
+    },
+    {
+      "id": "18954022905",
+      "paths": [
+        "FMPNativeProfileReferences/Settings/Templates/String/DropdownOption"
+      ],
+      "status": "included"
+    },
+    {
+      "id": "18954024670",
+      "paths": [
+        "FMPNativeProfileReferences/Settings/Templates/String/Dropdown/DropdownFrame/ChosenValue",
+        "FMPNativeProfileReferences/Settings/Templates/Keybind/KeybindFrame/KeybindButton/CurrentBind"
+      ],
+      "status": "included"
+    },
+    {
+      "id": "19000746528",
+      "paths": [
+        "FMPNativeProfileReferences/Settings/Templates/Seperator"
+      ],
+      "status": "included"
+    },
+    {
+      "id": "70431925290903",
+      "paths": [
+        "FMPNativeProfileReferences/Settings/CategoryButton/Outline"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "71341568720232",
+      "paths": [
+        "FMPNativeProfileReferences/Profile/PlayerInfo/BodyFrame/ProfileFrame/ButtonsFrame/KickButton/Texture",
+        "FMPNativeProfileReferences/Profile/PlayerInfo/BodyFrame/ShowcaseFrame/SlotsFrame/Slot1Frame/Texture",
+        "FMPNativeProfileReferences/Profile/PlayerInfo/BodyFrame/ShowcaseFrame/SlotsFrame/Slot2Frame/Texture",
+        "FMPNativeProfileReferences/Profile/PlayerInfo/BodyFrame/ShowcaseFrame/SlotsFrame/Slot3Frame/Texture",
+        "FMPNativeProfileReferences/Profile/PlayerInfo/SideFrame/BodyFrame/ShowcaseSelectFrame/SearchFrame/Texture",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/BodyFrame/ProfileFrame/ButtonsFrame/KickButton/Texture",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/BodyFrame/ShowcaseFrame/SlotsFrame/Slot1Frame/Texture",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/BodyFrame/ShowcaseFrame/SlotsFrame/Slot2Frame/Texture",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/BodyFrame/ShowcaseFrame/SlotsFrame/Slot3Frame/Texture",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/BodyFrame/KillerFrame/Texture",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/BodyFrame/SurvivorFrame/Texture",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/SideFrame/BodyFrame/ShowcaseSelectFrame/SearchFrame/Texture",
+        "FMPNativeProfileReferences/Settings/Rows/String/Row/HolderFrame/ControlsFrame/DropdownHolderFrame/DropdownButton/Texture",
+        "FMPNativeProfileReferences/Settings/Rows/String/Row/HolderFrame/ControlsFrame/DropdownHolderFrame/DropdownFrame/Texture",
+        "FMPNativeProfileReferences/Settings/Rows/Keybind/Row/HolderFrame/ControlsFrame/KeybindButton/Texture",
+        "FMPNativeProfileReferences/Settings/Rows/MobileKeybinds/Row/HolderFrame/ControlsFrame/KeybindButton/Texture",
+        "FMPNativeProfileReferences/Settings/CategoryButton/Texture",
+        "FMPNativeProfileReferences/Settings/SettingsScreen/SettingsFrame/BodyFrame/ContentFrame/SearchFrame/Texture"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "72098417941304",
+      "paths": [
+        "FMPNativeProfileReferences/Profile/PlayerInfo/BodyFrame/ShowcaseFrame/SlotsFrame/Slot1Frame/IconFrame/Icon",
+        "FMPNativeProfileReferences/Profile/PlayerInfo/BodyFrame/ShowcaseFrame/SlotsFrame/Slot2Frame/IconFrame/Icon",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/BodyFrame/ShowcaseFrame/SlotsFrame/Slot1Frame/IconFrame/Icon",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/BodyFrame/ShowcaseFrame/SlotsFrame/Slot2Frame/IconFrame/Icon"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "72575233368198",
+      "paths": [
+        "FMPNativeProfileReferences/SidebarHandler/Classes/CurrencyDisplay/Preset/Grunge",
+        "FMPNativeProfileReferences/SidebarHandler/Classes/CurrencyDisplay/Preset/Plus/Grunge"
+      ],
+      "status": "included"
+    },
+    {
+      "id": "75793593627857",
+      "paths": [
+        "FMPNativeProfileReferences/Profile/PlayerInfo/BodyFrame/ProfileFrame/SurvivorFrame/InfoFrame/RoleFrame/RoleIcon",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/BodyFrame/SurvivorFrame/InfoFrame/RoleFrame/RoleIcon"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "76862338019809",
+      "paths": [
+        "FMPNativeProfileReferences/Profile/PlayerInfo/BodyFrame/ShowcaseFrame/SlotsFrame/Slot1Empty/PlusIcon",
+        "FMPNativeProfileReferences/Profile/PlayerInfo/BodyFrame/ShowcaseFrame/SlotsFrame/Slot2Empty/PlusIcon",
+        "FMPNativeProfileReferences/Profile/PlayerInfo/BodyFrame/ShowcaseFrame/SlotsFrame/Slot3Empty/PlusIcon",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/BodyFrame/ShowcaseFrame/SlotsFrame/Slot1Empty/PlusIcon",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/BodyFrame/ShowcaseFrame/SlotsFrame/Slot2Empty/PlusIcon",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/BodyFrame/ShowcaseFrame/SlotsFrame/Slot3Empty/PlusIcon"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "77170180388410",
+      "paths": [
+        "FMPNativeProfileReferences/Profile/PlayerInfo/BodyFrame/ProfileFrame/ButtonsFrame/CloseButton/Texture",
+        "FMPNativeProfileReferences/Profile/PlayerInfo/SideFrame/BodyFrame/HeaderFrame/CloseButton/Texture",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/BodyFrame/ProfileFrame/ButtonsFrame/CloseButton/Texture",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/SideFrame/BodyFrame/HeaderFrame/CloseButton/Texture",
+        "FMPNativeProfileReferences/Settings/SettingsScreen/SettingsFrame/BodyFrame/SidebarFrame/ResetAllButton/Texture",
+        "FMPNativeProfileReferences/Settings/SettingsScreen/SettingsFrame/BodyFrame/ContentFrame/CloseButton/Texture"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "78665039360831",
+      "paths": [
+        "FMPNativeProfileReferences/Settings/Rows/Bool/Row/HolderFrame/ControlsFrame/ToggleButton/EnabledIcon"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "79220786914211",
+      "paths": [
+        "FMPNativeProfileReferences/Settings/SettingConnections/SoundIndicators/SoundIndicatorsUI/Holder/IndicatorTemplate/Arc"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "80065558384358",
+      "paths": [
+        "FMPNativeProfileReferences/Profile/PlayerInfo/BodyFrame/ProfileFrame/PlayerFrame/RolesFrame/ProducerIcon",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/BodyFrame/PlayerFrame/RolesFrame/ProducerIcon"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "81671244564270",
+      "paths": [
+        "FMPNativeProfileReferences/Profile/PlayerInfo/SideFrame/Background/Outline",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/SideFrame/Background/Outline"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "8213161276",
+      "paths": [
+        "FMPNativeProfileReferences/Settings/SettingConnections/DeafMode/Indicator/ArrowFrame/ArrowImage"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "82327578083897",
+      "paths": [
+        "FMPNativeProfileReferences/SidebarHandler/Classes/CurrencyDisplay/Preset/Outline"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "82605058579944",
+      "paths": [
+        "FMPNativeProfileReferences/Profile/PlayerInfo/SideFrame/BodyFrame/BackgroundSelectFrame/ScrollingFrame/OwnedFrame/BackgroundTemplate_Selected/UnlockLock/KillerWin",
+        "FMPNativeProfileReferences/Profile/PlayerInfo/SideFrame/BodyFrame/BackgroundSelectFrame/ScrollingFrame/OwnedFrame/BackgroundTemplate/UnlockLock/KillerWin",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/SideFrame/BodyFrame/BackgroundSelectFrame/ScrollingFrame/OwnedFrame/BackgroundTemplate_Selected/UnlockLock/KillerWin",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/SideFrame/BodyFrame/BackgroundSelectFrame/ScrollingFrame/OwnedFrame/BackgroundTemplate/UnlockLock/KillerWin"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "84769857511991",
+      "paths": [
+        "FMPNativeProfileReferences/Profile/PlayerInfo/BodyFrame/ProfileFrame/PlayerFrame/RolesFrame/OwnerIcon",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/BodyFrame/PlayerFrame/RolesFrame/OwnerIcon"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "85235793228537",
+      "paths": [
+        "FMPNativeProfileReferences/SidebarHandler/Classes/CurrencyDisplay/Preset/BG"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "89008322108617",
+      "paths": [
+        "FMPNativeProfileReferences/Settings/Templates/Reset"
+      ],
+      "status": "included"
+    },
+    {
+      "id": "89933785684698",
+      "paths": [
+        "FMPNativeProfileReferences/Profile/PlayerInfo/BodyFrame/ShowcaseFrame/HeaderFrame/Divider",
+        "FMPNativeProfileReferences/Profile/PlayerInfo/SideFrame/BodyFrame/ShowcaseSelectFrame/ScrollingFrame/SectionTemplate/HolderFrame/Divider",
+        "FMPNativeProfileReferences/Profile/PlayerInfo/SideFrame/BodyFrame/BackgroundSelectFrame/ScrollingFrame/SectionTemplate/HolderFrame/Divider",
+        "FMPNativeProfileReferences/Profile/PlayerInfo/SideFrame/BodyFrame/BackgroundSelectFrame/ScrollingFrame/DevSection/HolderFrame/Divider",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/BodyFrame/ShowcaseFrame/HeaderFrame/Divider",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/SideFrame/BodyFrame/ShowcaseSelectFrame/ScrollingFrame/SectionTemplate/HolderFrame/Divider",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/SideFrame/BodyFrame/BackgroundSelectFrame/ScrollingFrame/SectionTemplate/HolderFrame/Divider",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/SideFrame/BodyFrame/BackgroundSelectFrame/ScrollingFrame/DevSection/HolderFrame/Divider",
+        "FMPNativeProfileReferences/Settings/Rows/Section/HolderFrame/Divider"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "90994559988214",
+      "paths": [
+        "FMPNativeProfileReferences/Settings/CategoryButton/Icon"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "92472251084956",
+      "paths": [
+        "FMPNativeProfileReferences/SidebarHandler/Classes/CurrencyDisplay/Preset/Plus/Icon"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "92584573803009",
+      "paths": [
+        "FMPNativeProfileReferences/Profile/PlayerInfo/BodyFrame/ProfileFrame/ButtonsFrame/BackgroundButton/Texture",
+        "FMPNativeProfileReferences/Profile/PlayerInfo/BodyFrame/ShowcaseFrame/HeaderFrame/EditShowcaseButton/Texture",
+        "FMPNativeProfileReferences/Profile/PlayerInfo/BodyFrame/ShowcaseFrame/SlotsFrame/Slot1Frame/IconFrame/Texture",
+        "FMPNativeProfileReferences/Profile/PlayerInfo/BodyFrame/ShowcaseFrame/SlotsFrame/Slot2Frame/IconFrame/Texture",
+        "FMPNativeProfileReferences/Profile/PlayerInfo/BodyFrame/ShowcaseFrame/SlotsFrame/Slot3Frame/IconFrame/Texture",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/BodyFrame/ProfileFrame/ButtonsFrame/BackgroundButton/Texture",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/BodyFrame/ShowcaseFrame/HeaderFrame/EditShowcaseButton/Texture",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/BodyFrame/ShowcaseFrame/SlotsFrame/Slot1Frame/IconFrame/Texture",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/BodyFrame/ShowcaseFrame/SlotsFrame/Slot2Frame/IconFrame/Texture",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/BodyFrame/ShowcaseFrame/SlotsFrame/Slot3Frame/IconFrame/Texture",
+        "FMPNativeProfileReferences/Settings/Rows/Bool/Row/HolderFrame/ControlsFrame/ToggleButton/Texture",
+        "FMPNativeProfileReferences/Settings/Rows/Bool/Row/HolderFrame/ControlsFrame/ResetButton/Texture",
+        "FMPNativeProfileReferences/Settings/Rows/Number/Row/HolderFrame/ControlsFrame/InputFrame/Texture",
+        "FMPNativeProfileReferences/Settings/Rows/Number/Row/HolderFrame/ControlsFrame/ResetButton/Texture",
+        "FMPNativeProfileReferences/Settings/Rows/String/Row/HolderFrame/ControlsFrame/ResetButton/Texture",
+        "FMPNativeProfileReferences/Settings/Rows/Textbox/Row/HolderFrame/ControlsFrame/ResetButton/Texture",
+        "FMPNativeProfileReferences/Settings/Rows/Textbox/Row/HolderFrame/ControlsFrame/PlayButton/Texture",
+        "FMPNativeProfileReferences/Settings/Rows/Keybind/Row/HolderFrame/ControlsFrame/ResetButton/Texture",
+        "FMPNativeProfileReferences/Settings/Rows/MobileKeybinds/Row/HolderFrame/ControlsFrame/ResetButton/Texture"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "93883923269397",
+      "paths": [
+        "FMPNativeProfileReferences/Profile/PlayerInfo/BodyFrame/ProfileFrame/PlayerFrame/RolesFrame/HeadModeratorIcon",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/BodyFrame/PlayerFrame/RolesFrame/HeadModeratorIcon"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "94535920712246",
+      "paths": [
+        "FMPNativeProfileReferences/Settings/SettingConnections/SoundIndicators/SoundIndicatorsUI/Holder/IndicatorTemplate/Arc/Bright"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "94700601504196",
+      "paths": [
+        "FMPNativeProfileReferences/Profile/PlayerInfo/BodyFrame/ProfileFrame/PlayerFrame/RolesFrame/TesterIcon",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/BodyFrame/PlayerFrame/RolesFrame/TesterIcon"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "94706703826823",
+      "paths": [
+        "FMPNativeProfileReferences/Profile/PlayerInfo/Background/Outline",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/Background/Outline"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "95047512530836",
+      "paths": [
+        "FMPNativeProfileReferences/Profile/PlayerInfo/BodyFrame/ShowcaseFrame/SlotsFrame/Slot3Frame/IconFrame/Icon",
+        "FMPNativeProfileReferences/Profile/PlayerInfo/SideFrame/BodyFrame/HeaderFrame/IconFrame/Icon",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/BodyFrame/ShowcaseFrame/SlotsFrame/Slot3Frame/IconFrame/Icon",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/SideFrame/BodyFrame/HeaderFrame/IconFrame/Icon"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "96528483818578",
+      "paths": [
+        "FMPNativeProfileReferences/Profile/PlayerInfo/BodyFrame/ProfileFrame/PlayerFrame/RolesFrame/ContributorIcon",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/BodyFrame/PlayerFrame/RolesFrame/ContributorIcon"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "97137131361617",
+      "paths": [
+        "FMPNativeProfileReferences/Profile/PlayerInfo/BodyFrame/ProfileFrame/BackgroundImage",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/BodyFrame/ProfileFrame/BackgroundImage"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "97295433589497",
+      "paths": [
+        "FMPNativeProfileReferences/Profile/PlayerInfo/BodyFrame/ProfileFrame/KillerFrame/InfoFrame/RoleFrame/RoleIcon",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/BodyFrame/KillerFrame/InfoFrame/RoleFrame/RoleIcon"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "98398557679271",
+      "paths": [
+        "FMPNativeProfileReferences/Profile/PlayerInfo/BodyFrame/ProfileFrame/PlayerFrame/AvatarImage",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/BodyFrame/PlayerFrame/AvatarImage"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "98562090135933",
+      "paths": [
+        "FMPNativeProfileReferences/Settings/Rows/String/Row/HolderFrame/ControlsFrame/DropdownHolderFrame/DropdownButton/Outline",
+        "FMPNativeProfileReferences/Settings/Rows/Keybind/Row/HolderFrame/ControlsFrame/KeybindButton/Outline",
+        "FMPNativeProfileReferences/Settings/Rows/MobileKeybinds/Row/HolderFrame/ControlsFrame/KeybindButton/Outline"
+      ],
+      "status": "image download blocked by environment policy"
+    },
+    {
+      "id": "98799595314257",
+      "paths": [
+        "FMPNativeProfileReferences/Profile/PlayerInfo/SideFrame/BodyFrame/ShowcaseSelectFrame/SearchFrame/SearchIcon",
+        "FMPNativeProfileReferences/Profile/PlayerInfoMobile/SideFrame/BodyFrame/ShowcaseSelectFrame/SearchFrame/SearchIcon",
+        "FMPNativeProfileReferences/Settings/SettingsScreen/SettingsFrame/BodyFrame/ContentFrame/SearchFrame/SearchIcon"
+      ],
+      "status": "image download blocked by environment policy"
+    }
+  ]
+}
