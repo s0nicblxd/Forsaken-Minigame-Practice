@@ -3,7 +3,7 @@ const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),ass
  const root=path.resolve(__dirname,'..'),browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']}),page=await browser.newPage({viewport:{width:1440,height:900}}),errors=[],missing=[];
  page.on('pageerror',e=>errors.push(e.message));
  await page.route('https://**/*',r=>r.abort());
- await page.route('http://fmp.test/**',r=>{const name=decodeURIComponent(new URL(r.request().url()).pathname),file=path.join(root,name==='/'?'profile-preview.html':name);if(!file.startsWith(root+path.sep)||!fs.existsSync(file)){missing.push(name);return r.fulfill({status:404});}return r.fulfill({path:file});});
+ await page.route('http://fmp.test/**',r=>{const name=decodeURIComponent(new URL(r.request().url()).pathname),file=path.join(root,name==='/'?'index.html':name);if(!file.startsWith(root+path.sep)||!fs.existsSync(file)){missing.push(name);return r.fulfill({status:404});}return r.fulfill({path:file});});
  await page.goto('http://fmp.test/');await page.evaluate(()=>{document.getElementById('loadingScreen').style.display='none';fmpProfileTest.showScreen('menu');});
  await page.evaluate(()=>{fmpProfileTest.statsData.games.lock={completed:7,bestMs:1234,practiceMs:30000};});await page.locator('[data-lobby="profile"]').click();await page.waitForTimeout(450);
  assert.equal(await page.locator('.fmpPuzzleCard').count(),3);
