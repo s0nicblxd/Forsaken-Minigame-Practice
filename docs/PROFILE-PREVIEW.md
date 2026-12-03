@@ -6,11 +6,11 @@ Download `profile-preview.html` directly, or extract `FMP-Profile-Preview.html` 
 
 Features:
 
-- A sidebar Profile entry and a player card opening the profile.
+- A top-right player card opens the profile; there is no duplicate sidebar Profile button. The puzzle counter and card use the newly supplied frame texture.
 - A local display name, avatar and background. Choose existing puzzle art or upload PNG/JPEG/WebP images. Uploads are resized before saving; maximum source file size is 8 MB. Images and profile data stay in this browser; no account or cross-device sync is implemented.
 - Three editable puzzle showcase slots. Each uses the existing FMP completion count and best time, with empty/no-record states. Overall completion counts, website time, and practice time come from current stats. No survivor/killer roles, invented XP, or new rewards are added.
 - A settings category rail and searchable controls. All six existing settings remain the same: Music Volume, SFX Volume, Practice Tutorials, Default Generator Size, Default Bloodhook Difficulty, Achievement Popups. Defaults, ranges, reset handlers, and saved keys are unchanged.
-- Desktop and landscape layouts; existing portrait guard remains in place.
+- Cleaner native-texture frames, compact scrollbars and a Close menu button for Profile/Settings. Desktop and landscape layouts; existing portrait guard remains in place.
 
 Data:
 
@@ -30,3 +30,6 @@ The original FMP page and its minigame logic are not replaced. This has not been
 
 
 Download regression: `node tests/profile-download.cjs` isolates the generated HTML with no sibling resources and checks puzzle Menu navigation, profile/settings clicks, and portrait-to-landscape recovery. This environment blocks file URLs, so the test serves only that HTML through an in-memory HTTP fixture; direct Chromebook file navigation remains unverified. Screen transitions now release their input shield in `finally`, including initialization failures.
+
+
+Native texture update: `assets/profile-ui/native/manifest.json` maps the four files from the user’s `Archive (8).zip`. Both supplied frame textures are used for the HUD/panels and controls. Entrance and Courtyard are selectable profile backgrounds; existing choices and saved uploads remain available. The builder embeds all four textures in both HTML files and the download ZIP. The broader donor inventory above still contains missing textures; this update does not claim a complete 1:1 asset port.

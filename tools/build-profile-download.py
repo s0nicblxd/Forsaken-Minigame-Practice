@@ -2,10 +2,13 @@
 from pathlib import Path
 import zipfile
 import re
+import base64
 root=Path(__file__).resolve().parents[1]
 source=(root/'index.html').read_text()
 for tag,file in [('<link rel="stylesheet" href="assets/profile-ui/profile.css">','assets/profile-ui/profile.css'),('<script src="assets/profile-ui/profile.js"></script>','assets/profile-ui/profile.js')]:
     content=(root/file).read_text()
+    for asset in set(re.findall(r'assets/profile-ui/native/[A-Za-z0-9_.-]+', content)):
+        content=content.replace(asset,'data:image/png;base64,'+base64.b64encode((root/asset).read_bytes()).decode())
     replacement='<style id="fmpProfileStyles">\n'+content+'\n</style>' if file.endswith('.css') else '<script id="fmpProfileScript">\n'+content.replace('</script','<\\/script')+'\n</script>'
     if tag in source:
         assert source.count(tag)==1

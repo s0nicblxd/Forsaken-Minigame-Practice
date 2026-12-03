@@ -1,7 +1,9 @@
 (() => {
   'use strict';
   const KEY = 'fmp.profile.v1';
-  const defaults = {name:'Player',avatar:'generator',background:'bloodhook',avatarUpload:'',backgroundUpload:'',showcase:['generator','bloodhook','azure']};
+  const nativeBackgrounds = {"entrance": {"name": "Entrance", "image": "assets/profile-ui/native/entrance.png"}, "courtyard": {"name": "Courtyard", "image": "assets/profile-ui/native/courtyard.png"}};
+
+  const defaults = {name:'Player',avatar:'generator',background:'entrance',avatarUpload:'',backgroundUpload:'',showcase:['generator','bloodhook','azure']};
   const el = (tag,cls,text) => {const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
   const button = (text,fn,cls='fmpAction') => {const b=el('button',cls,text);b.type='button';b.addEventListener('click',fn);return b;};
   const validImage = value => typeof value==='string'&&value.length<1800000&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(value);
@@ -10,7 +12,7 @@
     const p={...defaults,showcase:[...defaults.showcase]};
     if(!value||typeof value!=='object')return p;
     if(typeof value.name==='string')p.name=value.name.trim().slice(0,24)||defaults.name;
-    for(const key of ['avatar','background'])if(Object.hasOwn(api.names,value[key]))p[key]=value[key];
+    for(const key of ['avatar','background'])if(Object.hasOwn(api.names,value[key]) || (key==='background' && Object.hasOwn(nativeBackgrounds,value[key])))p[key]=value[key];
     for(const key of ['avatarUpload','backgroundUpload'])if(validImage(value[key]))p[key]=value[key];
     if(Array.isArray(value.showcase)&&value.showcase.length===3)p.showcase=value.showcase.map(x=>x===null?null:Object.hasOwn(api.names,x)?x:null);
     return p;
@@ -20,9 +22,9 @@
     catch{notice('Your browser could not save this change. Free some browser storage and try again.');return false;}
   }
   function notice(text){const n=root?.querySelector('.fmpPicker [role="status"]')||root?.querySelector('[role="status"]');if(n)n.textContent=text;}
-  const imageFor = (kind,p=profile) => p[kind+'Upload']||api.images[p[kind]]||api.images.generator;
+  const imageFor = (kind,p=profile) => p[kind+'Upload']||(kind==='background' && nativeBackgrounds[p[kind]]?.image)||api.images[p[kind]]||api.images.generator;
   function image(src,alt,cls){const img=el('img',cls);img.src=src;img.alt=alt;return img;}
-  function refreshChip(){if(!chip)return;chip.querySelector('img').src=imageFor('avatar');const railImage=api.rail.querySelector('[data-lobby=profile] .icon');if(railImage)railImage.src=imageFor('avatar');chip.querySelector('strong').textContent=profile.name;chip.querySelector('small').textContent=`${api.total().toLocaleString()} puzzles completed`;}
+  function refreshChip(){if(!chip)return;chip.querySelector('img').src=imageFor('avatar');chip.querySelector('strong').textContent=profile.name;chip.querySelector('small').textContent=`${api.total().toLocaleString()} puzzles completed`;}
   function metric(title,value){const n=el('div','fmpMetric');n.append(el('span','',title),el('strong','',value));return n;}
   function render(target){
     root=target;target.replaceChildren();
@@ -64,9 +66,10 @@
       file.addEventListener('change',async()=>{const f=file.files?.[0];if(!f)return;file.disabled=true;try{const data=await normalizeImage(f,kind==='avatar'?240:960);if(!p.isConnected)return;if(save({...profile,[kind+'Upload']:data})){render(root);notice('Image saved.');}}catch(error){notice(error.message);}finally{file.disabled=false;}});
     }
     const grid=el('div','fmpGallery');
-    for(const [id,name]of Object.entries(api.names)){
+    const choices=kind==='background'?{...Object.fromEntries(Object.entries(nativeBackgrounds).map(([id,value])=>[id,value.name])),...api.names}:api.names;
+    for(const [id,name]of Object.entries(choices)){
       const selected=kind==='showcase'?profile.showcase[index]===id:profile[kind]===id&&!profile[kind+'Upload'];
-      const b=button('',()=>{let next={...profile};if(kind==='showcase'){next.showcase=[...profile.showcase];next.showcase[index]=id;}else{next[kind]=id;next[kind+'Upload']='';}if(save(next)){render(root);notice('Profile saved.');}},'fmpGalleryOption');b.setAttribute('aria-pressed',String(selected));if(kind==='showcase'&&profile.showcase.some((value,i)=>i!==index&&value===id)){b.disabled=true;b.title='Already in your showcase';}b.append(image(api.images[id],'',''),el('span','',name));grid.append(b);
+      const b=button('',()=>{let next={...profile};if(kind==='showcase'){next.showcase=[...profile.showcase];next.showcase[index]=id;}else{next[kind]=id;next[kind+'Upload']='';}if(save(next)){render(root);notice('Profile saved.');}},'fmpGalleryOption');b.setAttribute('aria-pressed',String(selected));if(kind==='showcase'&&profile.showcase.some((value,i)=>i!==index&&value===id)){b.disabled=true;b.title='Already in your showcase';}b.append(image(nativeBackgrounds[id]?.image||api.images[id],'',''),el('span','',name));grid.append(b);
     }
     p.append(grid);
     if(kind==='showcase')p.append(button('Clear this slot',()=>{const showcase=[...profile.showcase];showcase[index]=null;if(save({...profile,showcase}))render(root);}));
@@ -91,9 +94,11 @@
     search.addEventListener('input',show);body.append(search,list);shell.append(nav,body);target.append(shell);show();
   }
   function install(value){
-    api=value;try{profile=clean(JSON.parse(localStorage.getItem(KEY)));}catch{profile=clean(null);}
+    api=value;
+    const close=button('×',()=>api.dialog.dispatchEvent(new Event('cancel',{cancelable:true})),'fmpPanelClose');close.setAttribute('aria-label','Close menu');api.dialog.append(close);
+    try{profile=clean(JSON.parse(localStorage.getItem(KEY)));}catch{profile=clean(null);}
     chip=button('',()=>api.open('profile','Profile'),'fmpSelfCard');chip.setAttribute('aria-label','Open your profile');chip.append(image(imageFor('avatar'),'',''),el('span','fmpSelfText'));chip.lastChild.append(el('strong','',profile.name),el('small','',''));api.menu.append(chip);refreshChip();
-    const b=api.makeButton('profile','Profile');b.addEventListener('click',()=>api.open('profile','Profile'));api.rail.prepend(b);refreshChip();
+
     addEventListener('storage',e=>{if(e.key===KEY){try{profile=clean(JSON.parse(e.newValue));refreshChip();}catch{}}});
     document.addEventListener('keydown',e=>{const p=root?.querySelector('.fmpPicker');if(e.key==='Escape'&&p?.isConnected){e.preventDefault();e.stopImmediatePropagation();p.remove();root.querySelector('.fmpAvatarButton')?.focus();}},true);
     api.dialog.addEventListener('cancel',e=>{const p=root?.querySelector('.fmpPicker');if(p){e.preventDefault();p.remove();}});
