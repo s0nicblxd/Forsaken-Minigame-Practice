@@ -19,15 +19,34 @@ end
 local c,b = editor:GetEditorSource(config),editor:GetEditorSource(behavior)
 local nc,nb = patch(c,b)
 if nc==c and nb==b then print("Second Skin already disabled.") return end
-local id = assert(history:TryBeginRecording("DisableSecondSkin","Disable Second Skin"))
+local changes = {{config,c,nc},{behavior,b,nb}}
+local function replace(module,expected,new)
+    editor:UpdateSourceAsync(module,function(source)
+        if source==expected then return new end
+        return nil
+    end)
+    assert(editor:GetEditorSource(module)==new,"Could not verify "..module.Name..". Check for concurrent edits.")
+end
+local function waypoint(label)
+    pcall(function() history:SetWaypoint(label) end)
+end
+waypoint("Before disabling Second Skin")
+local applied = {}
 local ok,err = pcall(function()
-    for _,entry in ipairs({{config,c,nc},{behavior,b,nb}}) do
-        editor:UpdateSourceAsync(entry[1],function(source)
-            assert(source==entry[2],"Source changed while editing")
-            return entry[3]
-        end)
+    for _,entry in ipairs(changes) do
+        if entry[2]~=entry[3] then
+            replace(entry[1],entry[2],entry[3])
+            table.insert(applied,entry)
+        end
     end
 end)
-history:FinishRecording(id,ok and Enum.FinishRecordingOperation.Commit or Enum.FinishRecordingOperation.Cancel)
-assert(ok,tostring(err))
-print("Second Skin disabled. Use Studio Undo to revert.")
+if not ok then
+    for i=#applied,1,-1 do
+        local e=applied[i]
+        local restored,why=pcall(replace,e[1],e[3],e[2])
+        if not restored then warn("Check "..e[1].Name.." manually. Rollback failed: "..tostring(why)) end
+    end
+    error("Second Skin update interrupted. "..tostring(err))
+end
+waypoint("Disable Second Skin")
+print("Second Skin disabled. Verified Stalker Config and Behavior.")
